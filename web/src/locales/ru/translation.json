@@ -1,4 +1,9 @@
 {
+  "OfflineFileDownload": "Скачать офлайн",
+  "OfflineFileReady": "На диске",
+  "OfflineFileCancel": "Отменить офлайн-загрузку",
+  "OfflineFileRemove": "Удалить офлайн-копию",
+  "OfflineFileRemoveConfirm": "Удалить офлайн-копию этого файла?",
   "Torrents": "Торренты",
   "About": "О сервере",
   "Actions": "Действия",

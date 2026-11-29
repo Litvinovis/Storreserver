@@ -244,6 +244,7 @@ type offlineFile struct {
 }
 
 type offlineLayout struct {
+	base     string
 	name     string
 	total    int64
 	pieceLen int64
@@ -263,9 +264,12 @@ func (l *offlineLayout) byID(id int) *offlineFile {
 var offlineLayouts sync.Map // metainfo.Hash -> *offlineLayout
 
 func (t *Torrent) offlineLayout() (*offlineLayout, error) {
-	hash := t.Hash()
+	hash, base := t.Hash(), t.offlineBase()
 	if v, ok := offlineLayouts.Load(hash); ok {
-		return v.(*offlineLayout), nil
+		layout := v.(*offlineLayout)
+		if layout.base == base {
+			return layout, nil
+		}
 	}
 	if t.TorrentSpec == nil || len(t.TorrentSpec.InfoBytes) == 0 {
 		return nil, errors.New("offline torrent has no metadata")
@@ -274,8 +278,8 @@ func (t *Torrent) offlineLayout() (*offlineLayout, error) {
 	if err != nil {
 		return nil, err
 	}
-	list := offline.Files(t.offlineBase(), hash, info)
-	lay := &offlineLayout{name: info.BestName(), pieceLen: info.PieceLength, pieces: info.NumPieces(),
+	list := offline.Files(base, hash, info)
+	lay := &offlineLayout{base: base, name: info.BestName(), pieceLen: info.PieceLength, pieces: info.NumPieces(),
 		files: make([]offlineFile, 0, len(list))}
 	for _, f := range list {
 		lay.files = append(lay.files, offlineFile{Path: f.Path, Disk: f.Disk, Length: f.Length})

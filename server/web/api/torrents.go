@@ -22,6 +22,7 @@ import (
 // Action: add, get, set, rem, list, drop, wipe, offline, offline_pause, offline_resume, offline_quota, offline_pin
 type torrReqJS struct {
 	requestI
+	Index    int    `json:"index,omitempty"`
 	Link     string `json:"link,omitempty"`
 	Hash     string `json:"hash,omitempty"`
 	Title    string `json:"title,omitempty"`
@@ -100,6 +101,20 @@ func torrents(c *gin.Context) {
 		{
 			offlinePin(req, c)
 		}
+	case "offline_files":
+		c.JSON(http.StatusOK, torr.OfflineFiles(req.Hash))
+	case "offline_file", "offline_file_remove":
+		var err error
+		if req.Action == "offline_file" {
+			err = torr.DownloadOfflineFile(req.Hash, req.Index)
+		} else {
+			err = torr.RemoveOfflineFile(req.Hash, req.Index)
+		}
+		if err != nil {
+			c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+		c.JSON(http.StatusOK, torr.OfflineFiles(req.Hash))
 	case "offline_quota":
 		{
 			c.JSON(200, torr.GetOfflineQuotaInfo())

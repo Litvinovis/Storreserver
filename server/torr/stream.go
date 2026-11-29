@@ -39,6 +39,9 @@ var activeStreams int32
 // }
 
 func (t *Torrent) Stream(fileID int, req *http.Request, resp http.ResponseWriter) error {
+	if handle, file := t.openEpisode(fileID); handle != nil {
+		return t.serveEpisode(handle, file, req, resp)
+	}
 	// Fully downloaded offline torrents are served straight from disk
 	if t.OfflineReady() {
 		return t.streamOffline(fileID, req, resp)

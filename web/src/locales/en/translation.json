@@ -1,4 +1,9 @@
 {
+  "OfflineFileDownload": "Download offline",
+  "OfflineFileReady": "On disk",
+  "OfflineFileCancel": "Cancel offline download",
+  "OfflineFileRemove": "Remove offline copy",
+  "OfflineFileRemoveConfirm": "Delete this offline file?",
   "Torrents": "Torrents",
   "About": "About",
   "Actions": "Actions",

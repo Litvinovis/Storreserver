@@ -13,6 +13,7 @@ import {
 } from 'utils/GStreamer'
 import { externalLink, useExternalMediaBase } from 'utils/MediaBase'
 
+import OfflineFileButton from '../OfflineFileButton'
 import VideoPlayer from '../../VideoPlayer'
 import { TableStyle, ShortTableWrapper, ShortTable } from './style'
 
@@ -30,7 +31,7 @@ ptt.addHandler('season', /сезон[- |. ](\d{1,3})|(\d{1,3})[- |. ]сезон/
 })
 
 const Table = memo(
-  ({ playableFileList, viewedFileList, selectedSeason, seasonAmount, hash }) => {
+  ({ playableFileList, viewedFileList, selectedSeason, seasonAmount, hash, offlineFiles, allowOfflineFiles }) => {
     const { t } = useTranslation()
     const [unsupportedPlayers, setUnsupportedPlayers] = useState({})
     const gstRuntime = useGStreamerRuntime()
@@ -108,6 +109,12 @@ const Table = memo(
                     <td data-label='size'>{humanizeSize(length)}</td>
                     <td>
                       <div className='button-cell'>
+                        <OfflineFileButton
+                          hash={hash}
+                          id={id}
+                          status={offlineFiles?.[id]}
+                          enabled={allowOfflineFiles}
+                        />
                         <Button onClick={() => preloadBuffer(id)} variant='outlined' color='primary' size='small'>
                           {t('Preload')}
                         </Button>
@@ -227,6 +234,7 @@ const Table = memo(
                     </div>
                   </div>
                   <div className='short-table-buttons'>
+                    <OfflineFileButton hash={hash} id={id} status={offlineFiles?.[id]} enabled={allowOfflineFiles} />
                     <Button onClick={() => preloadBuffer(id)} variant='outlined' color='primary' size='small'>
                       {t('Preload')}
                     </Button>

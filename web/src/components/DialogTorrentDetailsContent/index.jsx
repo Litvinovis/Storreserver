@@ -9,6 +9,7 @@ import { GETTING_INFO, IN_DB } from 'torrentStates'
 import CircularProgress from '@material-ui/core/CircularProgress'
 import { useTranslation } from 'react-i18next'
 
+import { useOfflineFiles } from './OfflineFileButton'
 import { useUpdateCache, useGetSettings } from './customHooks'
 import DialogHeader from './DialogHeader'
 import TorrentCache from './TorrentCache'
@@ -66,6 +67,7 @@ export default function DialogTorrentDetailsContent({ closeDialog, torrent }) {
     file_stats: torrentFileList,
   } = torrent
   const isOfflineTorrent = !!offlineState
+  const offlineFiles = useOfflineFiles(hash, !!hash && !isOfflineTorrent)
   const zeroSize = `0 ${t('B')}`
   const offlineProgressLabel = `${humanizeSize(loadedSize) || zeroSize} / ${humanizeSize(torrentSize) || zeroSize}`
 
@@ -279,7 +281,12 @@ export default function DialogTorrentDetailsContent({ closeDialog, torrent }) {
               </ButtonGroup>
 
               {filesView === 'all' ? (
-                <AllFiles files={torrentFileList} hash={hash} />
+                <AllFiles
+                  files={torrentFileList}
+                  hash={hash}
+                  offlineFiles={offlineFiles}
+                  allowOfflineFiles={!isOfflineTorrent}
+                />
               ) : (
                 <>
                   {seasonAmount?.length > 1 && (
@@ -306,6 +313,8 @@ export default function DialogTorrentDetailsContent({ closeDialog, torrent }) {
                   <Table
                     hash={hash}
                     playableFileList={playableFileList}
+                    offlineFiles={offlineFiles}
+                    allowOfflineFiles={!isOfflineTorrent}
                     viewedFileList={viewedFileList}
                     selectedSeason={selectedSeason}
                     seasonAmount={seasonAmount}

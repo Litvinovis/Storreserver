@@ -219,6 +219,9 @@ func RemTorrent(hashHex string) {
 	if !ok {
 		return
 	}
+	unlock := lockOfflineTransition(hash)
+	defer unlock()
+	removeEpisodes(hash)
 	defer removeOfflineData(hash, offlineDirOf(hash)) // the dir must be read before the DB entry is removed
 
 	// Download the torrent before deleting it to get the "closed" status

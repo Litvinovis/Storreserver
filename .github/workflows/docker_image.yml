@@ -6,6 +6,7 @@ on:
       - master
     tags:
       - "**"
+      - "!Storreserver.*"
 
 concurrency:
   group: docker-build-${{ github.ref }}
