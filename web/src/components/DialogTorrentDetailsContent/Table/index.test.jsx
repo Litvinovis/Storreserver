@@ -1,5 +1,6 @@
 import ReactDOM from 'react-dom'
 import { act, Simulate } from 'react-dom/test-utils'
+import { QueryClient, QueryClientProvider } from 'react-query'
 import Hls from 'hls.js'
 
 import Table from './index'
@@ -31,17 +32,24 @@ jest.mock('./style', () => ({
 }))
 
 let container
+let queryClient
 let openWindow
 const files = [{ id: 17, path: 'Sample.mp4', length: 100 }]
 const render = (playableFileList = files) =>
   act(() => {
-    ReactDOM.render(<Table hash='sample-hash' playableFileList={playableFileList} viewedFileList={[]} />, container)
+    ReactDOM.render(
+      <QueryClientProvider client={queryClient}>
+        <Table hash='sample-hash' playableFileList={playableFileList} viewedFileList={[]} />
+      </QueryClientProvider>,
+      container,
+    )
   })
 const layout = name => container.querySelector(`[data-layout="${name}"]`)
 const button = (root, text) => Array.from(root.querySelectorAll('button')).find(el => el.textContent === text)
 const click = element => act(() => Simulate.click(element))
 
 beforeEach(() => {
+  queryClient = new QueryClient()
   jest.useFakeTimers()
   localStorage.clear()
   container = document.createElement('div')
@@ -59,6 +67,7 @@ afterEach(() => {
     ReactDOM.unmountComponentAtNode(container)
   })
   container.remove()
+  queryClient.clear()
   jest.restoreAllMocks()
   jest.useRealTimers()
   delete document.execCommand

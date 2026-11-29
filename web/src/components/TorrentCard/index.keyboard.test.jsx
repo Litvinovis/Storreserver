@@ -1,5 +1,6 @@
 import ReactDOM from 'react-dom'
 import { act, Simulate } from 'react-dom/test-utils'
+import { QueryClient, QueryClientProvider } from 'react-query'
 import axios from 'axios'
 
 import TorrentCard from './index'
@@ -45,12 +46,14 @@ const torrent = {
   ],
 }
 let container
+let queryClient
 const keyDown = key =>
   act(() => {
     document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
   })
 
 beforeEach(() => {
+  queryClient = new QueryClient()
   jest.useFakeTimers()
   container = document.createElement('div')
   document.body.appendChild(container)
@@ -70,6 +73,7 @@ afterEach(() => {
     ReactDOM.unmountComponentAtNode(container)
   })
   container.remove()
+  queryClient.clear()
   jest.restoreAllMocks()
   jest.useRealTimers()
 })
@@ -82,7 +86,12 @@ test.each(['loading', 'failure'])('real Menu keeps keyboard playback available d
     }),
   )
   act(() => {
-    ReactDOM.render(<TorrentCard torrent={torrent} />, container)
+    ReactDOM.render(
+      <QueryClientProvider client={queryClient}>
+        <TorrentCard torrent={torrent} />
+      </QueryClientProvider>,
+      container,
+    )
   })
   const play = Array.from(container.querySelectorAll('button')).find(element => element.textContent === 'Play')
   act(() => {

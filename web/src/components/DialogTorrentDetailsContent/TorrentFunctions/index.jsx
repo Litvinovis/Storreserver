@@ -56,7 +56,9 @@ const TorrentFunctions = memo(
     const removeOffline = () =>
       callOffline(
         { action: 'offline', enable: false },
-        t('OfflineRemoveConfirm', 'Delete the offline copy of this torrent from the disk?'),
+        offline === 'ready'
+          ? t('OfflineRemoveConfirm', 'Delete the offline copy of this torrent from the disk?')
+          : t('OfflineCancelConfirm', 'Cancel this offline download?'),
       )
     const pauseOffline = () => callOffline({ action: 'offline_pause' })
     const resumeOffline = () => callOffline({ action: 'offline_resume' })
@@ -170,7 +172,7 @@ const TorrentFunctions = memo(
               size='large'
             >
               {offline === 'ready'
-                ? t('OfflineRemove', 'Remove offline copy')
+                ? t('OfflineRemove', 'Delete from disk')
                 : t('OfflineCancel', 'Cancel offline download')}
             </Button>
           )}

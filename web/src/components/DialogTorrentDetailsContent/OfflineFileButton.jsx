@@ -43,7 +43,7 @@ export default function OfflineFileButton({ hash, id, status, enabled }) {
   }
 
   const title = ready
-    ? t('OfflineFileRemove', 'Remove offline copy')
+    ? t('OfflineRemove', 'Delete from disk')
     : downloading
     ? t('OfflineFileCancel', 'Cancel offline download')
     : t('OfflineFileDownload', 'Download offline')
@@ -51,6 +51,7 @@ export default function OfflineFileButton({ hash, id, status, enabled }) {
 
   return (
     <>
+      {ready && <span>{t('OfflineFileReady', 'On disk')}</span>}
       <Button
         size='small'
         variant='outlined'
@@ -59,7 +60,7 @@ export default function OfflineFileButton({ hash, id, status, enabled }) {
         onClick={ready ? () => setConfirmRemove(true) : submit}
         title={title}
       >
-        {ready ? t('OfflineFileReady', 'On disk') : downloading ? `${percent}% · ${t('Cancel')}` : title}
+        {downloading ? `${percent}% · ${t('Cancel')}` : title}
       </Button>
       {confirmRemove && (
         <Dialog open onClose={() => setConfirmRemove(false)}>

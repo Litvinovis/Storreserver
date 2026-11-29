@@ -5,6 +5,7 @@ import CloudDownloadIcon from '@material-ui/icons/CloudDownload'
 import PauseCircleOutlineIcon from '@material-ui/icons/PauseCircleOutline'
 import PauseIcon from '@material-ui/icons/Pause'
 import PlayArrowIcon from '@material-ui/icons/PlayArrow'
+import CloseIcon from '@material-ui/icons/Close'
 import DeleteOutlineIcon from '@material-ui/icons/DeleteOutline'
 import LockIcon from '@material-ui/icons/Lock'
 import LockOpenIcon from '@material-ui/icons/LockOpen'
@@ -19,11 +20,11 @@ import { useOfflineActions } from './useOfflineActions'
 //   not offline -> save for offline viewing
 //   downloading -> pause, cancel
 //   paused      -> resume, cancel
-//   ready       -> remove the offline copy
+//   ready       -> кнопка удаления с диска рядом с меню
 // Any offline state also offers pin/unpin: a pinned copy is skipped by the disk quota rotation.
 const OfflineControls = ({ hash, offlineState, pinned }) => {
   const { t } = useTranslation()
-  const { busy, enable, pause, resume, pin, remove, dialogs } = useOfflineActions(hash)
+  const { busy, enable, pause, resume, pin, remove, cancel, dialogs } = useOfflineActions(hash)
   const [anchor, setAnchor] = useState(null)
 
   const closeMenu = () => setAnchor(null)
@@ -40,9 +41,12 @@ const OfflineControls = ({ hash, offlineState, pinned }) => {
     </MenuItem>
   )
 
+  const ready = offlineState === OFFLINE_READY
+  const canCancel = offlineState === OFFLINE_DOWNLOADING || offlineState === OFFLINE_PAUSED
+
   let icon = <CloudDownloadIcon />
   if (offlineState === OFFLINE_PAUSED) icon = <PauseCircleOutlineIcon />
-  if (offlineState === OFFLINE_READY) icon = <CloudDoneIcon />
+  if (ready) icon = <CloudDoneIcon />
 
   return (
     <>
@@ -79,15 +83,21 @@ const OfflineControls = ({ hash, offlineState, pinned }) => {
           (pinned
             ? item(t('OfflineUnpin', 'Unpin: allow rotation to remove'), () => pin(false), <LockOpenIcon fontSize='small' />)
             : item(t('OfflinePin', 'Pin: never remove automatically'), () => pin(true), <LockIcon fontSize='small' />))}
-        {!!offlineState &&
-          item(
-            offlineState === OFFLINE_READY
-              ? t('OfflineRemove', 'Remove offline copy')
-              : t('OfflineCancel', 'Cancel offline download'),
-            remove,
-            <DeleteOutlineIcon fontSize='small' />,
-          )}
+        {canCancel && item(t('OfflineCancel', 'Cancel offline download'), cancel, <CloseIcon fontSize='small' />)}
       </Menu>
+      {ready && (
+        <StyledButton
+          disabled={busy}
+          title={t('OfflineRemove', 'Delete from disk')}
+          onClick={e => {
+            e.stopPropagation()
+            remove()
+          }}
+        >
+          <DeleteOutlineIcon />
+          <span>{t('OfflineRemove', 'Delete from disk')}</span>
+        </StyledButton>
+      )}
       {dialogs}
     </>
   )
