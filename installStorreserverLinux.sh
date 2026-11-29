@@ -15,7 +15,7 @@ legacy=0
 
 usage() {
   cat <<'HELP'
-Использование: sudo bash installStorreserverLinux.sh [--version Storreserver.N] [--existing-torrserver]
+Использование: sudo bash installStorreserverLinux.sh [--version Storreserver.N[.M]] [--existing-torrserver]
 
 Устанавливает или обновляет Storreserver на Linux amd64/arm64 с systemd.
 По умолчанию используется последний стабильный релиз Litvinovis/Storreserver.
@@ -93,7 +93,7 @@ if [[ -z "$tag" ]]; then
   resolved=$("${curl_https[@]}" --output /dev/null --write-out '%{url_effective}' "$releases/latest")
   tag=${resolved##*/}
 fi
-[[ "$tag" =~ ^Storreserver\.[0-9]+$ ]] || die "Неподдерживаемый тег: $tag"
+[[ "$tag" =~ ^Storreserver\.[0-9]+(\.[0-9]+)?$ ]] || die "Неподдерживаемый тег: $tag"
 
 asset=Storreserver-linux-$arch
 "${curl_https[@]}" --output "$download_dir/$asset" "$releases/download/$tag/$asset"

@@ -14,4 +14,5 @@ test.each([
 
 test('release version is shown with the v. prefix', () => {
   expect(displayVersion('Storreserver.5')).toBe('v.5')
+  expect(displayVersion('Storreserver.6.1')).toBe('v.6.1')
 })

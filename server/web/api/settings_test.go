@@ -53,6 +53,8 @@ func TestSettingsTrackTimecode(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	t.Run("ready episode preload without BitTorrent client", verifyReadyEpisodePreload)
+
 	bt := torr.NewBTS()
 	torr.InitApiHelper(bt)
 

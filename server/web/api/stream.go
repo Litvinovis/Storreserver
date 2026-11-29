@@ -137,6 +137,16 @@ func stream(c *gin.Context) {
 		}
 	}
 
+	// MatriX сначала запрашивает предзагрузку отдельным запросом и только
+	// потом запускает плеер. Для готовой копии запуск BitTorrent не нужен.
+	if preload && !play && !save && !stat && !m3u {
+		index, parseErr := strconv.Atoi(indexStr)
+		if (indexStr == "" || parseErr == nil) && torr.HasStoredOfflineFile(spec.InfoHash, index) {
+			c.Status(http.StatusOK)
+			return
+		}
+	}
+
 	if play && !save && !stat && !m3u {
 		if id, err := strconv.Atoi(indexStr); err == nil && torr.ServeStoredEpisode(spec.InfoHash, id, c.Request, c.Writer) {
 			return
