@@ -41,6 +41,10 @@ func play(c *gin.Context) {
 		return
 	}
 
+	if id, err := strconv.Atoi(indexStr); err == nil && torr.ServeStoredEpisode(spec.InfoHash, id, c.Request, c.Writer) {
+		return
+	}
+
 	tor := torr.GetTorrent(spec.InfoHash.HexString())
 	if tor == nil && notAuth {
 		c.Header("WWW-Authenticate", "Basic realm=Authorization Required")

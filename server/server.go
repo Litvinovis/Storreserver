@@ -15,6 +15,7 @@ import (
 	"server/log"
 	"server/netbind"
 	"server/settings"
+	"server/torr"
 	"server/torr/utils"
 	"server/web"
 )
@@ -28,6 +29,8 @@ func Start() error {
 	if err := settings.InitSets(settings.Args.RDB, settings.Args.SearchWA); err != nil {
 		return err
 	}
+	torr.CleanInterruptedOfflineFiles()
+
 	// https checks
 	if settings.Args.Ssl {
 		// set settings ssl enabled

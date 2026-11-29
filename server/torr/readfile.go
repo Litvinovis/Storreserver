@@ -15,6 +15,13 @@ import (
 // Unlike Stream() it does not mark the file as viewed and does not write HTTP headers.
 // Files larger than maxSize are rejected. Reading is aborted when ctx is done.
 func (t *Torrent) ReadFile(ctx context.Context, fileID int, maxSize int64) ([]byte, error) {
+	if handle, file := t.openEpisode(fileID); handle != nil {
+		defer handle.Close()
+		if file.Length > maxSize {
+			return nil, fmt.Errorf("file too large: %d bytes (max %d)", file.Length, maxSize)
+		}
+		return io.ReadAll(io.LimitReader(handle, file.Length))
+	}
 	if t.OfflineReady() {
 		return t.readOfflineFile(fileID, maxSize)
 	}

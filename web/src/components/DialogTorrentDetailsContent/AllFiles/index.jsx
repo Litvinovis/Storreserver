@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { streamHost } from 'utils/Hosts'
 import { humanizeSize } from 'utils/Utils'
 
+import OfflineFileButton from '../OfflineFileButton'
 import { TreeRow, TreeToolbar, TreeWrapper } from './style'
 
 const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
@@ -78,7 +79,7 @@ const flattenTree = (node, depth, isOpen, out = []) => {
   return out
 }
 
-const AllFiles = memo(({ files, hash }) => {
+const AllFiles = memo(({ files, hash, offlineFiles, allowOfflineFiles }) => {
   const { t } = useTranslation()
   // user choices: { [dirPath]: boolean }, everything else is opened/closed by default rules
   const [overrides, setOverrides] = useState({})
@@ -179,6 +180,14 @@ const AllFiles = memo(({ files, hash }) => {
               </span>
               <span className='tree-size'>{formatSize(file.size)}</span>
               <span className='tree-actions'>
+                <span className='tree-action'>
+                  <OfflineFileButton
+                    hash={hash}
+                    id={file.id}
+                    status={offlineFiles?.[file.id]}
+                    enabled={allowOfflineFiles}
+                  />
+                </span>
                 <span className='tree-action'>{renderCopyButton(file.name, file.path)}</span>
                 <span className='tree-action'>
                   <IconButton
