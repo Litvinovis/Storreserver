@@ -1,0 +1,25 @@
+ARG STORRESERVER_VERSION=Storreserver.3
+FROM alpine:3.23 AS download
+ARG STORRESERVER_VERSION
+ARG TARGETARCH
+RUN apk add --no-cache curl ca-certificates
+WORKDIR /download
+RUN set -eu; \
+    case "$TARGETARCH" in amd64|arm64) ;; *) exit 1 ;; esac; \
+    asset="Storreserver-linux-$TARGETARCH"; \
+    release="https://github.com/Litvinovis/Storreserver/releases/download/$STORRESERVER_VERSION"; \
+    curl --proto '=https' --proto-redir '=https' -fsSL "$release/$asset" -o "$asset"; \
+    curl --proto '=https' --proto-redir '=https' -fsSL "$release/SHA256SUMS.txt" -o SHA256SUMS.txt; \
+    awk -v name="$asset" '$2 == name && NF == 2 {print; count++} END {if (count != 1) exit 1}' SHA256SUMS.txt > checksum; \
+    sha256sum -c checksum; \
+    mv "$asset" /storreserver; \
+    chmod 0755 /storreserver
+
+FROM alpine:3.23
+RUN apk add --no-cache ca-certificates && mkdir /data && chown 10001:10001 /data
+COPY --from=download /storreserver /usr/local/bin/storreserver
+USER 10001:10001
+WORKDIR /data
+EXPOSE 8090
+ENTRYPOINT ["/usr/local/bin/storreserver"]
+CMD ["-d", "/data", "-p", "8090"]
