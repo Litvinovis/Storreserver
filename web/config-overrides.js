@@ -30,3 +30,7 @@ module.exports = function override(config) {
 
   return config;
 };
+module.exports.jest = config => {
+  config.transform['^.+\\.(js|jsx|mjs|cjs|ts|tsx)$'] = '<rootDir>/jest-transform.js';
+  return config;
+};

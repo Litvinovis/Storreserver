@@ -33,10 +33,14 @@ export const useOfflineActions = hash => {
   // a pinned copy is never removed by the disk quota rotation
   const pin = enable => post({ action: 'offline_pin', enable })
   // removing deletes files from the disk - ask first
-  const remove = () => {
-    setConfirmText(t('OfflineRemoveConfirm', 'Delete the offline copy of this torrent from the disk?'))
+  const confirmDisable = text => {
+    setConfirmText(text)
     setPendingBody({ action: 'offline', enable: false })
   }
+
+  const remove = () =>
+    confirmDisable(t('OfflineRemoveConfirm', 'Delete the offline copy of this torrent from the disk?'))
+  const cancel = () => confirmDisable(t('OfflineCancelConfirm', 'Cancel this offline download?'))
 
   const closeConfirm = () => {
     setConfirmText('')
@@ -78,5 +82,5 @@ export const useOfflineActions = hash => {
     </>
   )
 
-  return { busy, enable, pause, resume, pin, remove, dialogs }
+  return { busy, enable, pause, resume, pin, remove, cancel, dialogs }
 }
