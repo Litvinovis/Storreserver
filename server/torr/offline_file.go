@@ -390,6 +390,33 @@ func (t *Torrent) serveEpisode(handle *os.File, file *offlineFile, req *http.Req
 	return nil
 }
 
+// HasStoredOfflineFile проверяет готовую копию без запуска BitTorrent-клиента.
+func HasStoredOfflineFile(hash metainfo.Hash, id int) bool {
+	db := GetTorrentDB(hash)
+	if db == nil {
+		return false
+	}
+	layout, err := db.offlineLayout()
+	if err != nil {
+		return false
+	}
+	if len(layout.files) == 1 && id <= 0 {
+		id = 1
+	}
+	file := layout.byID(id)
+	if file == nil {
+		return false
+	}
+	if storedEpisode(offlineFileKey{hash, id}, file.Length) {
+		return true
+	}
+	if !db.OfflineReady() {
+		return false
+	}
+	stat, err := os.Stat(file.Disk)
+	return err == nil && stat.Mode().IsRegular() && stat.Size() == file.Length
+}
+
 // ServeStoredEpisode позволяет воспроизвести серию без загрузки торрента в клиент.
 func ServeStoredEpisode(hash metainfo.Hash, id int, req *http.Request, resp http.ResponseWriter) bool {
 	if _, err := os.Stat(episodePath(offlineFileKey{hash, id})); err != nil {

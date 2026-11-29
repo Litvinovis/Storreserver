@@ -86,7 +86,7 @@ MOCK
 chmod +x "$root/mocks/"*
 case "$(uname -m)" in x86_64) arch=amd64 ;; aarch64|arm64) arch=arm64 ;; *) exit 1 ;; esac
 asset=Storreserver-linux-$arch
-for version in Storreserver.3 Storreserver.4 Storreserver.5 Storreserver.6; do
+for version in Storreserver.3 Storreserver.4 Storreserver.5 Storreserver.6 Storreserver.6.1; do
   path="$root/release/$version"
   mkdir "$path"
   printf '#!/bin/sh\nprintf "%%s\\n" "TorrServer %s"\n' "$version" > "$path/$asset"
@@ -138,3 +138,14 @@ test "$(sha256sum "$root/units/storreserver.service")" = "$unit_checksum"
 test "$("$root/bin/storreserver" --version)" = 'TorrServer Storreserver.4'
 
 echo 'Установка, оба режима обновления, откат и отказ при неверной контрольной сумме проверены.'
+
+
+bash "$root/installer" --existing-torrserver --version Storreserver.6.1
+test "$(cat "$root/active")" = Storreserver.6.1
+source scripts/storreserver-update
+newer Storreserver.6 Storreserver.6.1
+newer Storreserver.6.2 Storreserver.6.10
+newer Storreserver.6.10 Storreserver.7
+! newer Storreserver.6.1 Storreserver.6
+! newer Storreserver.6.1 Storreserver.6.1
+echo 'Установка и сравнение версий с дополнительным номером проверены.'

@@ -22,7 +22,7 @@ sudo bash ./installStorreserverLinux.sh
 Для обновления скачайте актуальный скрипт и запустите ту же команду. Скрипт выбирает последний стабильный релиз, проверяет SHA-256 и версию бинарника. При обновлении сохраняет предыдущий бинарник, `config.db` и `settings.json` в закрытом каталоге `/var/backups/storreserver-*`. Если служба не запустится или `/echo` не подтвердит новую версию, скрипт восстановит предыдущую установку. Повторная установка того же бинарника в работающую службу проходит без перезапуска.
 
 ```sh
-sudo bash ./installStorreserverLinux.sh --version Storreserver.6
+sudo bash ./installStorreserverLinux.sh --version Storreserver.6.1
 systemctl status storreserver.service
 journalctl -u storreserver.service -n 50
 ```
@@ -75,8 +75,8 @@ mkdir -p data
 Из корня клона соберите локальный образ из конкретного релиза. Dockerfile проверяет контрольную сумму и запускает приложение от непривилегированного пользователя.
 
 ```sh
-docker build -f docker/Dockerfile.storreserver --build-arg STORRESERVER_VERSION=Storreserver.6 -t storreserver:6 .
-docker run -d --name storreserver --restart unless-stopped -p 8090:8090 -v storreserver-data:/data storreserver:6
+docker build -f docker/Dockerfile.storreserver --build-arg STORRESERVER_VERSION=Storreserver.6.1 -t storreserver:6.1 .
+docker run -d --name storreserver --restart unless-stopped -p 8090:8090 -v storreserver-data:/data storreserver:6.1
 ```
 
 Эквивалент для Compose из корня репозитория:
@@ -88,8 +88,8 @@ services:
       context: .
       dockerfile: docker/Dockerfile.storreserver
       args:
-        STORRESERVER_VERSION: Storreserver.6
-    image: storreserver:6
+        STORRESERVER_VERSION: Storreserver.6.1
+    image: storreserver:6.1
     restart: unless-stopped
     ports:
       - "8090:8090"
@@ -199,7 +199,7 @@ CGO_ENABLED=0 go test -tags=nosqlite -ldflags=-checklinkname=0 ./torr/... ./web/
 
 ### Выпуск релиза
 
-[Workflow Storreserver Linux](.github/workflows/storreserver-release.yml) проверяет установщик, веб-интерфейс и Go-сервер в PR к `main`. Версия отображается в интерфейсе как `v.N`. Тег вида `Storreserver.N` запускает [сборку всех платформ](.github/workflows/ts_release.yml). Проверка списка сборок и генерация `SHA256SUMS.txt` выполняются перед публикацией в [Releases](https://github.com/Litvinovis/Storreserver/releases).
+[Workflow Storreserver Linux](.github/workflows/storreserver-release.yml) проверяет установщик, веб-интерфейс и Go-сервер в PR к `main`. Версия отображается в интерфейсе как `v.N` или `v.N.M`. Теги `Storreserver.N` и `Storreserver.N.M` запускает [сборку всех платформ](.github/workflows/ts_release.yml). Проверка списка сборок и генерация `SHA256SUMS.txt` выполняются перед публикацией в [Releases](https://github.com/Litvinovis/Storreserver/releases).
 
 ## Лицензия и авторы
 

@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Сравниваем части версии численно: 6.10 новее 6.2, а 7 новее 6.10.
+version_pattern='^Storreserver\.([0-9]{1,9})(\.([0-9]{1,9}))?$'
+newer() {
+  local current=$1 latest=$2 current_major current_minor latest_major latest_minor
+  [[ "$current" =~ $version_pattern ]] || return 2
+  current_major=${BASH_REMATCH[1]}
+  current_minor=${BASH_REMATCH[3]:-0}
+  [[ "$latest" =~ $version_pattern ]] || return 2
+  latest_major=${BASH_REMATCH[1]}
+  latest_minor=${BASH_REMATCH[3]:-0}
+  (( 10#$latest_major > 10#$current_major ||
+     (10#$latest_major == 10#$current_major && 10#$latest_minor > 10#$current_minor) ))
+}
+
+if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then
+  return
+fi
+
+current=$(curl --noproxy '*' -fsS --max-time 5 http://127.0.0.1:8090/echo)
+resolved=$(curl --proto '=https' --proto-redir '=https' -fsSL --max-time 30 \
+  --output /dev/null --write-out '%{url_effective}' https://github.com/Litvinovis/Storreserver/releases/latest)
+latest=${resolved##*/}
+if newer "$current" "$latest"; then
+  exec /usr/local/libexec/installStorreserverLinux.sh --existing-torrserver --version "$latest"
+else
+  result=$?
+  if (( result == 2 )); then
+    printf 'Не удалось распознать текущую версию или тег стабильного релиза StorreServer.\n' >&2
+    exit 1
+  fi
+  printf 'StorreServer актуален: %s\n' "$current"
+fi

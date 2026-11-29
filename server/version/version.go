@@ -6,7 +6,7 @@ import (
 )
 
 // Version is set at build time via -ldflags "-X server/version.Version=<tag>"
-var Version = "Storreserver.6"
+var Version = "Storreserver.6.1"
 
 func GetTorrentVersion() string {
 	bi, ok := debug.ReadBuildInfo()
