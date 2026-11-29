@@ -1,3 +1,4 @@
+import { displayVersion } from 'utils/version'
 import axios from 'axios'
 import { useEffect, useState, useMemo } from 'react'
 import Button from '@material-ui/core/Button'
@@ -61,8 +62,8 @@ export default function AboutDialog() {
       >
         <DialogWrapper>
           <HeaderSection>
-            <div id='about-dialog-title'>Storreserver</div>
-            {torrServerVersion}
+            <div id='about-dialog-title'>StorreServer</div>
+            {displayVersion(torrServerVersion)}
             <img src={`${basePath ? `/${basePath}` : ''}/icon.png`} alt='' />
           </HeaderSection>
 

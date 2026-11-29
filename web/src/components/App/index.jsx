@@ -1,3 +1,4 @@
+import { displayVersion } from 'utils/version'
 import CssBaseline from '@material-ui/core/CssBaseline'
 import { createContext, useEffect, useState } from 'react'
 import Typography from '@material-ui/core/Typography'
@@ -26,6 +27,7 @@ import getStyledComponentsTheme from 'style/getStyledComponentsTheme'
 import SearchDialog from 'components/Search/SearchDialog'
 
 import { AppWrapper, AppHeader, HeaderToggle, StyledIconButton, SidebarOverlay } from './style'
+import HolidayTree from './HolidayTree'
 import Sidebar from './Sidebar'
 import PWAFooter from './PWAFooter'
 import { PWAInstallationGuide } from './PWAInstallationGuide'
@@ -76,7 +78,7 @@ export default function App() {
                   </StyledIconButton>
 
                   <Typography variant='h6' noWrap>
-                    {torrServerVersion || 'Storreserver'}
+                    StorreServer {displayVersion(torrServerVersion)}
                   </Typography>
 
                   <div
@@ -161,6 +163,8 @@ export default function App() {
                   }}
                 />
 
+
+                <HolidayTree />
 
                 {isSearchDialogOpen && <SearchDialog handleClose={() => setIsSearchDialogOpen(false)} />}
 

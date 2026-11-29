@@ -103,14 +103,19 @@ awk -v name="$asset" '$2 == name && NF == 2 {print; count++} END {if (count != 1
   "$download_dir/SHA256SUMS.txt" > "$download_dir/checksum"
 (cd "$download_dir" && sha256sum --check --strict checksum)
 chmod 0755 "$download_dir/$asset"
-[[ "$("$download_dir/$asset" --version)" == "TorrServer $tag" ]] || die 'Версия бинарника не совпала с тегом.'
+version_matches() {
+  local reported=$1 expected=$2
+  [[ "$reported" == "TorrServer $expected" ||
+     "$reported" == "StorreServer v.${expected#Storreserver.}" ]]
+}
+version_matches "$("$download_dir/$asset" --version)" "$tag" || die 'Версия бинарника не совпала с тегом.'
 
 health() { curl --noproxy '*' --fail --silent --max-time 2 "$health_url"; }
 was_active=0
 if systemctl is-active --quiet "$unit"; then
   was_active=1
   previous=$(health) || die "Служба $unit не ответила на $health_url."
-  [[ "$("$binary" --version)" == "TorrServer $previous" ]] ||
+  version_matches "$("$binary" --version)" "$previous" ||
     die "Версия службы $unit не совпала с ответом $health_url. Проверьте порт."
   if (( legacy )); then
     pid=$(systemctl show "$unit" -p MainPID --value)

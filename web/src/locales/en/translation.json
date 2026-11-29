@@ -150,14 +150,14 @@
     "Names": "Valid for",
     "No": "No",
     "PathsApplied": "Certificate files in use.",
-    "PathsHint": "Or use certificate files that are already on the Storreserver machine, e.g. kept up to date by acme.sh or certbot. Enter their full paths as seen by Storreserver (inside the container for Docker); nothing is uploaded. Renewed files are picked up without a restart.",
+    "PathsHint": "Or use certificate files that are already on the StorreServer machine, e.g. kept up to date by acme.sh or certbot. Enter their full paths as seen by StorreServer (inside the container for Docker); nothing is uploaded. Renewed files are picked up without a restart.",
     "PlainHTTPWarning": "This page is opened over plain HTTP: the private key would be sent unencrypted. Prefer uploading over HTTPS.",
     "Regenerate": "Regenerate",
     "Regenerated": "New self-signed certificate created.",
     "SelfSignedHint": "Browsers warn about a self-signed certificate and most media players and TVs reject it. Download it to trust it on your devices, or upload a certificate from a trusted CA.",
     "Source": {
       "none": "Not created yet",
-      "self-signed": "Self-signed (managed by Storreserver)",
+      "self-signed": "Self-signed (managed by StorreServer)",
       "uploaded": "Uploaded",
       "user": "From file path"
     },
@@ -257,7 +257,7 @@
       "Select": "Select "
     }
   },
-  "Releases": "Storreserver Releases",
+  "Releases": "StorreServer Releases",
   "RemoveAll": "Remove All",
   "RemoveViews": "Remove View States",
   "Resolution": "Resolution",
@@ -313,7 +313,7 @@
     "MergeAllM3UHint": "Lists all files in one (http://host:port/playlistall/all.m3u) playlist instead of a separate playlist for each torrent.",
     "MobileAppSettings": "Players",
     "OfflineSavePath": "Offline torrents directory",
-    "OfflineSavePathHint": "Where fully downloaded (offline) torrents are stored. Empty = \"offline\" folder next to the Storreserver database. A relative path is relative to the database folder. Applies to torrents switched to offline mode afterwards.",
+    "OfflineSavePathHint": "Where fully downloaded (offline) torrents are stored. Empty = \"offline\" folder next to the StorreServer database. A relative path is relative to the database folder. Applies to torrents switched to offline mode afterwards.",
     "OfflineMaxSize": "Max size of offline torrents",
     "OfflineMaxSizeHint": "Total size limit for all offline torrents (ready, downloading and the downloaded part of paused ones). 0 = unlimited. Checked when a download starts or resumes.",
     "OfflineMinFreeSpace": "Keep free disk space",
@@ -439,7 +439,7 @@
     "Test": "Test",
     "TorrentAddedSuccessfully": "Torrent added successfully",
     "TorznabHostURL": "Torznab Host URL",
-    "TorznabHostURLHint": "Torznab base URL. A trailing /api is optional — Storreserver adds it if missing."
+    "TorznabHostURLHint": "Torznab base URL. A trailing /api is optional — StorreServer adds it if missing."
   },
   "Tracker": "Tracker",
   "TurnOff": "Turn Off",

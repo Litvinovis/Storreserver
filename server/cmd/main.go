@@ -61,7 +61,10 @@ type args struct {
 }
 
 func (args) Version() string {
-	return "TorrServer " + version.Version
+	if number, release := strings.CutPrefix(version.Version, "Storreserver."); release {
+		return "StorreServer v." + number
+	}
+	return "StorreServer " + version.Version
 }
 
 var params args

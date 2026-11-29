@@ -9,6 +9,7 @@ import { GETTING_INFO, IN_DB } from 'torrentStates'
 import CircularProgress from '@material-ui/core/CircularProgress'
 import { useTranslation } from 'react-i18next'
 
+import EpisodePicker from './EpisodePicker'
 import { useOfflineFiles } from './OfflineFileButton'
 import { useUpdateCache, useGetSettings } from './customHooks'
 import DialogHeader from './DialogHeader'
@@ -63,11 +64,28 @@ export default function DialogTorrentDetailsContent({ closeDialog, torrent }) {
     loaded_size: loadedSize,
     offline_state: offlineState,
     offline_error: offlineError,
+    active_peers: activePeers,
+    bit_rate: bitRate,
+    duration_seconds: durationSeconds,
     offline_pinned: offlinePinned,
     file_stats: torrentFileList,
   } = torrent
   const isOfflineTorrent = !!offlineState
   const offlineFiles = useOfflineFiles(hash, !!hash && !isOfflineTorrent)
+  const hasFileDownload = Object.values(offlineFiles || {}).some(file => file.state === 'downloading')
+  const measuredBitrate = Number(bitRate || (durationSeconds > 0 ? (8 * torrentSize) / durationSeconds : 0))
+  let diagnostic = ''
+  if (!offlineError && offlineState !== 'ready') {
+    if (!torrentSize) {
+      diagnostic = t('OfflineDiagMetadata', 'Waiting for torrent metadata')
+    } else if (!activePeers && (offlineState === 'downloading' || hasFileDownload)) {
+      diagnostic = t('OfflineDiagPeers', 'Waiting for peers that have the files')
+    } else if (activePeers && !downloadSpeed) {
+      diagnostic = t('OfflineDiagIdle', 'Peers are connected, but the server is receiving no data')
+    } else if (downloadSpeed > 0 && measuredBitrate > downloadSpeed * 8) {
+      diagnostic = t('OfflineDiagSlow', 'Download speed is below the video bitrate')
+    }
+  }
   const zeroSize = `0 ${t('B')}`
   const offlineProgressLabel = `${humanizeSize(loadedSize) || zeroSize} / ${humanizeSize(torrentSize) || zeroSize}`
 
@@ -165,7 +183,10 @@ export default function DialogTorrentDetailsContent({ closeDialog, torrent }) {
             the state above is updated by an effect, one render too late (e.g. right after an offline
             copy was removed the torrent is stored in the DB only and has no name). */}
         {isLoading || !cacheLoaded || !torrentLoaded ? (
-          <Loader />
+          <div>
+            <Loader />
+            {diagnostic && <div role='status' style={{ padding: 12 }}>{diagnostic}</div>}
+          </div>
         ) : isDetailedCacheView ? (
           <DetailedView
             downloadSpeed={downloadSpeed}
@@ -267,6 +288,10 @@ export default function DialogTorrentDetailsContent({ closeDialog, torrent }) {
 
             <TorrentFilesSection>
               <SectionTitle mb={20}>{t('TorrentContent')}</SectionTitle>
+              {!isOfflineTorrent && playableFileList?.length > 1 && (
+                <EpisodePicker hash={hash} files={playableFileList} season={selectedSeason} offlineFiles={offlineFiles} />
+              )}
+              {diagnostic && <div role='status' style={{ marginBottom: 12 }}>{diagnostic}</div>}
 
               <ButtonGroup style={{ marginBottom: '30px' }} color='secondary'>
                 <Button

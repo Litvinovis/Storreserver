@@ -110,7 +110,7 @@
     "SubtitlesHint": "将支持的内嵌文本字幕转换为分段 WebVTT。",
     "Tab": "GStreamer",
     "TempFS": "为源流启用文件缓冲区",
-    "TempFSHint": "在 Storreserver 工作目录中创建临时环形缓冲区 gst-XXXXXX。有助于缓解弱种子上的速度下降，建议使用 SSD 存储。",
+    "TempFSHint": "在 StorreServer 工作目录中创建临时环形缓冲区 gst-XXXXXX。有助于缓解弱种子上的速度下降，建议使用 SSD 存储。",
     "TempFSRing": "额外流缓冲区",
     "TempFSRingHint": "0 = 约 90 秒的基本缓冲区。每单位增加约 30 秒，10 约增加 300 秒。",
     "TranscodeAV1": "转码 AV1",
@@ -152,14 +152,14 @@
     "Names": "适用于",
     "No": "否",
     "PathsApplied": "证书文件正在使用。",
-    "PathsHint": "或使用 Storreserver 机器上已有的证书文件，例如由 acme.sh 或 certbot 保持更新。输入 Storreserver 看到的完整路径（Docker 中为容器内路径）；不会上传任何内容。续期后的文件无需重启即可生效。",
+    "PathsHint": "或使用 StorreServer 机器上已有的证书文件，例如由 acme.sh 或 certbot 保持更新。输入 StorreServer 看到的完整路径（Docker 中为容器内路径）；不会上传任何内容。续期后的文件无需重启即可生效。",
     "PlainHTTPWarning": "此页面通过纯 HTTP 打开：私钥将以未加密方式发送。建议通过 HTTPS 上传。",
     "Regenerate": "重新生成",
     "Regenerated": "已创建新的自签名证书。",
     "SelfSignedHint": "浏览器会警告自签名证书，大多数媒体播放器和电视会拒绝它。下载它以便在您的设备上信任它，或上传来自受信任 CA 的证书。",
     "Source": {
       "none": "尚未创建",
-      "self-signed": "自签名（由 Storreserver 管理）",
+      "self-signed": "自签名（由 StorreServer 管理）",
       "uploaded": "已上传",
       "user": "来自文件路径"
     },
@@ -258,7 +258,7 @@
       "Select": "选择"
     }
   },
-  "Releases": "Storreserver发行版",
+  "Releases": "StorreServer发行版",
   "RemoveAll": "全部删除",
   "RemoveViews": "移除视图状态",
   "Resolution": "分辨率",
@@ -314,7 +314,7 @@
     "MergeAllM3UHint": "所有文件都显示在一个播放列表中（http://host:port/playlistall/all.m3u），而不是每个种子单独一个播放列表。",
     "MobileAppSettings": "播放器",
     "OfflineSavePath": "离线种子目录",
-    "OfflineSavePathHint": "完整下载的（离线）种子的存放位置。留空 = Storreserver 数据库旁的 \"offline\" 文件夹。相对路径以数据库所在文件夹为基准。仅对更改后切换到离线模式的种子生效。",
+    "OfflineSavePathHint": "完整下载的（离线）种子的存放位置。留空 = StorreServer 数据库旁的 \"offline\" 文件夹。相对路径以数据库所在文件夹为基准。仅对更改后切换到离线模式的种子生效。",
     "OfflineMaxSize": "离线种子最大总大小",
     "OfflineMaxSizeHint": "所有离线种子（已完成、下载中以及暂停种子的已下载部分）的总大小上限。0 = 不限制。在开始或恢复下载时检查。",
     "OfflineMinFreeSpace": "保留的磁盘可用空间",
@@ -440,7 +440,7 @@
     "Test": "测试",
     "TorrentAddedSuccessfully": "种子添加成功",
     "TorznabHostURL": "Torznab主机URL",
-    "TorznabHostURLHint": "Torznab 基础 URL。末尾的 /api 可选 — 若缺失，Storreserver 会自动添加。"
+    "TorznabHostURLHint": "Torznab 基础 URL。末尾的 /api 可选 — 若缺失，StorreServer 会自动添加。"
   },
   "Tracker": "Tracker",
   "TurnOff": "关闭",

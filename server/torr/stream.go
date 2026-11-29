@@ -145,6 +145,8 @@ func (t *Torrent) Stream(fileID int, req *http.Request, resp http.ResponseWriter
 		})
 	}
 
+	t.queueNextEpisode(req, fileID, file.Path())
+
 	// Set response headers
 	resp.Header().Set("Connection", "close")
 	// Set response header for Kodi
