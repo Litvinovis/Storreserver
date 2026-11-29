@@ -312,3 +312,10 @@ export default function DialogTorrentDetailsContent({ closeDialog, torrent }) {
                   />
                 </>
               )}
+            </TorrentFilesSection>
+          </DialogContentGrid>
+        )}
+      </div>
+    </>
+  )
+}

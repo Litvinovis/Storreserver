@@ -25,3 +25,60 @@ export default function TorrentList({ isOffline, isLoading, sortABC, torrents, s
       torrent =>
         (sortCategory === 'all' || torrent.category === sortCategory) &&
         (!query || [torrent.title, torrent.name].some(name => (name || '').toLowerCase().includes(query))),
+    )
+
+    const filtered = filterTorrents(matchesSearch, filter)
+
+    if (sortABC) {
+      return [...filtered].sort((a, b) => (a.title || '').localeCompare(b.title || '') || a.hash.localeCompare(b.hash))
+    }
+
+    // Default: keep API order but stabilize by hash to prevent jumping
+    return [...filtered].sort((a, b) => {
+      const tsA = a.timestamp || 0
+      const tsB = b.timestamp || 0
+      if (tsA !== tsB) return tsB - tsA
+      return a.hash.localeCompare(b.hash)
+    })
+  }, [torrents, sortCategory, sortABC, search, filter])
+
+  if (isLoading || isOffline || !torrents?.length) {
+    return (
+      <CenteredGrid>
+        {isOffline ? (
+          <NoServerConnection />
+        ) : isLoading ? (
+          <CircularProgress color='secondary' />
+        ) : (
+          !torrents.length && <AddFirstTorrent />
+        )}
+      </CenteredGrid>
+    )
+  }
+
+  return (
+    <TorrentListWrapper>
+      <SearchFieldWrapper>
+        <SearchIcon color='action' />
+        <TextField
+          id='torrent-search'
+          type='search'
+          label={t('Search')}
+          value={search}
+          onChange={event => setSearch(event.target.value)}
+          variant='outlined'
+          size='small'
+          fullWidth
+        />
+      </SearchFieldWrapper>
+      {hasOffline && (
+        <div style={{ gridColumn: '1 / -1' }}>
+          <OfflineToolbar torrents={torrents} summary={summary} filter={filter} onFilterChange={setFilter} />
+        </div>
+      )}
+      {sortedTorrents.map(torrent => (
+        <TorrentCard key={torrent.hash} torrent={torrent} />
+      ))}
+    </TorrentListWrapper>
+  )
+}
