@@ -1,10 +1,12 @@
-name: Build and Release
+name: StorreServer multi-platform release
 
 on:
   push:
     tags:
-      - "*"
-      - "!Storreserver.*"
+      - "Storreserver.*"
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -29,10 +31,21 @@ jobs:
           go-version: ${{ matrix.go_version }}
           cache: true
 
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Install Yarn Classic
+        run: |
+          npm install --prefix "$RUNNER_TEMP/storreserver-tools" yarn@1.22.22
+          echo "$RUNNER_TEMP/storreserver-tools/node_modules/.bin" >> "$GITHUB_PATH"
+
       - name: Set version from tag
         run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_ENV
 
       - name: Install Swag
+        if: matrix.group == 'standard'
         run: go install github.com/swaggo/swag/cmd/swag@latest
 
       - name: Build Web and Docs
@@ -134,7 +147,13 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
+
+      - name: Install Yarn Classic
+        shell: pwsh
+        run: |
+          npm install --prefix "$env:RUNNER_TEMP/storreserver-tools" yarn@1.22.22
+          "$env:RUNNER_TEMP/storreserver-tools/node_modules/.bin" | Out-File -FilePath $env:GITHUB_PATH -Append
 
       - name: Set version from tag
         shell: pwsh
@@ -150,7 +169,6 @@ jobs:
         env:
           REACT_APP_TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: |
-          corepack enable
           go run gen_web.go
           cd server
           swag init -g web/server.go --parseInternal --parseDepth 5
@@ -209,7 +227,7 @@ jobs:
 
           cat > "$APPDIR/torrserver.desktop" <<EOF
           [Desktop Entry]
-          Name=TorrServer
+          Name=StorreServer
           Comment=Torrent streaming server
           Exec=torrserver
           Icon=torrserver
@@ -236,7 +254,7 @@ jobs:
       - name: Build AppImage
         run: |
           mkdir -p "${{ github.workspace }}/dist-appimage"
-          ARCH=${{ matrix.appimage_arch }} ./appimagetool "${{ github.workspace }}/TorrServer.AppDir" \
+          APPIMAGE_EXTRACT_AND_RUN=1 ARCH=${{ matrix.appimage_arch }} ./appimagetool "${{ github.workspace }}/TorrServer.AppDir" \
             "${{ github.workspace }}/dist-appimage/TorrServer-linux-${{ matrix.arch_name }}.AppImage"
 
       - name: Upload AppImage Artifact
@@ -270,7 +288,12 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
+
+      - name: Install Yarn Classic
+        run: |
+          npm install --prefix "$RUNNER_TEMP/storreserver-tools" yarn@1.22.22
+          echo "$RUNNER_TEMP/storreserver-tools/node_modules/.bin" >> "$GITHUB_PATH"
 
       - name: Set version from tag
         run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_ENV
@@ -297,22 +320,19 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
       - name: Download all artifacts
         uses: actions/download-artifact@v8
         with:
           path: ./all-dist
           merge-multiple: true
 
-      - name: Debug - List files
+      - name: Check that all platform builds are present
         run: |
-          echo "Listing files to be uploaded:"
-          ls -R ./all-dist
+          bash .github/scripts/check-release-assets.sh all-dist
+          (cd all-dist && sha256sum Storreserver-* > SHA256SUMS.txt)
 
-      - name: Create Release
-        uses: softprops/action-gh-release@v3
-        if: startsWith(github.ref, 'refs/tags/')
-        with:
-          files: ./all-dist/*
-          generate_release_notes: true
+      - name: Publish GitHub Release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" all-dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "StorreServer v.${GITHUB_REF_NAME#Storreserver.}" --generate-notes

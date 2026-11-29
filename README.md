@@ -6,7 +6,7 @@ StorreServer передаёт видео из BitTorrent по HTTP и сохра
 
 ## Установка и обновление
 
-Готовые файлы в GitHub Releases предназначены для **Linux amd64 и arm64**. Каждый релиз содержит `SHA256SUMS.txt`. Для Docker ниже есть отдельный рецепт сборки образа из нашего релиза. Для macOS и Windows доступна сборка из исходников.
+GitHub Releases содержит сборки для **Linux, Windows, macOS, FreeBSD и Android**. Также публикуются AppImage, варианты с GStreamer и XCFramework для встраивания сервера в приложение iOS. Контрольные суммы всех файлов перечислены в `SHA256SUMS.txt`. Установщик systemd и Docker-рецепт используют Linux amd64 или arm64.
 
 ### Linux с systemd
 
@@ -22,7 +22,7 @@ sudo bash ./installStorreserverLinux.sh
 Для обновления скачайте актуальный скрипт и запустите ту же команду. Скрипт выбирает последний стабильный релиз, проверяет SHA-256 и версию бинарника. При обновлении сохраняет предыдущий бинарник, `config.db` и `settings.json` в закрытом каталоге `/var/backups/storreserver-*`. Если служба не запустится или `/echo` не подтвердит новую версию, скрипт восстановит предыдущую установку. Повторная установка того же бинарника в работающую службу проходит без перезапуска.
 
 ```sh
-sudo bash ./installStorreserverLinux.sh --version Storreserver.5
+sudo bash ./installStorreserverLinux.sh --version Storreserver.6
 systemctl status storreserver.service
 journalctl -u storreserver.service -n 50
 ```
@@ -75,8 +75,8 @@ mkdir -p data
 Из корня клона соберите локальный образ из конкретного релиза. Dockerfile проверяет контрольную сумму и запускает приложение от непривилегированного пользователя.
 
 ```sh
-docker build -f docker/Dockerfile.storreserver --build-arg STORRESERVER_VERSION=Storreserver.5 -t storreserver:5 .
-docker run -d --name storreserver --restart unless-stopped -p 8090:8090 -v storreserver-data:/data storreserver:5
+docker build -f docker/Dockerfile.storreserver --build-arg STORRESERVER_VERSION=Storreserver.6 -t storreserver:6 .
+docker run -d --name storreserver --restart unless-stopped -p 8090:8090 -v storreserver-data:/data storreserver:6
 ```
 
 Эквивалент для Compose из корня репозитория:
@@ -88,8 +88,8 @@ services:
       context: .
       dockerfile: docker/Dockerfile.storreserver
       args:
-        STORRESERVER_VERSION: Storreserver.5
-    image: storreserver:5
+        STORRESERVER_VERSION: Storreserver.6
+    image: storreserver:6
     restart: unless-stopped
     ports:
       - "8090:8090"
@@ -181,7 +181,7 @@ cd server
 CGO_ENABLED=0 go build -ldflags="-s -w -checklinkname=0" -tags=nosqlite -trimpath -o ../Storreserver ./cmd
 ```
 
-На Linux команда создаёт бинарник для архитектуры сборочной машины. Для кросс-сборки той же командой добавьте `GOOS=darwin GOARCH=arm64` для Apple Silicon, `GOOS=darwin GOARCH=amd64` для Intel Mac или `GOOS=windows GOARCH=amd64` для Windows и укажите выходное имя `Storreserver.exe` для Windows. Запускайте собранный бинарник с `-d` и отдельным каталогом данных. Готовые установщики для этих платформ в релизы форка не входят.
+На Linux команда создаёт бинарник для архитектуры сборочной машины. Для кросс-сборки той же командой добавьте `GOOS=darwin GOARCH=arm64` для Apple Silicon, `GOOS=darwin GOARCH=amd64` для Intel Mac или `GOOS=windows GOARCH=amd64` для Windows и укажите выходное имя `Storreserver.exe` для Windows. Запускайте собранный бинарник с `-d` и отдельным каталогом данных. Готовые бинарники для Windows и macOS доступны в релизах. Сборка из исходников позволяет выбрать дополнительные параметры.
 
 Для разработки веб-интерфейса из каталога `web` выполните `yarn install` и `NODE_OPTIONS=--openssl-legacy-provider yarn start`. Для тестов:
 
@@ -195,11 +195,11 @@ CGO_ENABLED=0 go test -tags=nosqlite -ldflags=-checklinkname=0 ./torr/... ./web/
 
 ### GStreamer
 
-Для HLS-ремуксинга и транскодирования соберите отдельный бинарник, заменив `-tags=nosqlite` на `-tags='nosqlite gst'`. Установите библиотеки и плагины GStreamer для своей системы. При необходимости укажите путь в `GSTPath` через настройки GStreamer. Проверяйте доступность через `/gst/echo`. Стандартные сборки Storreserver публикуются без этого тега.
+Для HLS-ремуксинга и транскодирования соберите отдельный бинарник, заменив `-tags=nosqlite` на `-tags='nosqlite gst'`. Установите библиотеки и плагины GStreamer для своей системы. При необходимости укажите путь в `GSTPath` через настройки GStreamer. Проверяйте доступность через `/gst/echo`. В релизах также есть варианты с префиксом `Storreserver-gst-` для Linux, macOS и Windows.
 
 ### Выпуск релиза
 
-[Workflow Storreserver Linux](.github/workflows/storreserver-release.yml) проверяет установщик, веб-интерфейс и Go-сервер в PR к `main`. Версия отображается в интерфейсе как `v.N`. Тег вида `Storreserver.N` запускает сборку Linux amd64 и arm64 и публикацию обоих бинарников и `SHA256SUMS.txt` в [Releases](https://github.com/Litvinovis/Storreserver/releases).
+[Workflow Storreserver Linux](.github/workflows/storreserver-release.yml) проверяет установщик, веб-интерфейс и Go-сервер в PR к `main`. Версия отображается в интерфейсе как `v.N`. Тег вида `Storreserver.N` запускает [сборку всех платформ](.github/workflows/ts_release.yml). Проверка списка сборок и генерация `SHA256SUMS.txt` выполняются перед публикацией в [Releases](https://github.com/Litvinovis/Storreserver/releases).
 
 ## Лицензия и авторы
 
