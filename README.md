@@ -1,3 +1,23 @@
+# Storreserver
+
+Форк TorrServer на базе MatriX.152 с [офлайн-режимом](https://github.com/YouROK/TorrServer/pull/931).
+В диалоге торрента можно скачать раздачу целиком на сервер. Готовая копия воспроизводится из той же карточки без подключения к пирам.
+
+Путь задаётся параметром `OfflineSavePath`. По умолчанию используется каталог `offline` рядом с базой сервера.
+Удаление торрента из списка удаляет его офлайн-копию.
+
+## Сборка для Linux amd64
+
+Нужны Go 1.25.7 или новее, Node.js и Yarn Classic. Из корня проекта:
+
+```sh
+NODE_OPTIONS=--openssl-legacy-provider go run gen_web.go --clean
+cd server
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w -checklinkname=0" -tags=nosqlite -trimpath -o ../Storreserver ./cmd
+```
+
+## Документация TorrServer
+
 <p align="center" style="text-align: center">
   <img src="https://github.com/YouROK/TorrServer/assets/144587546/53f7175a-cda4-4a06-86b6-2ac07582dcf1" width="33%"><br/>
 </p>
