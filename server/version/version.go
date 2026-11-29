@@ -6,7 +6,7 @@ import (
 )
 
 // Version is set at build time via -ldflags "-X server/version.Version=<tag>"
-var Version = "MatriX.152"
+var Version = "Storreserver.1"
 
 func GetTorrentVersion() string {
 	bi, ok := debug.ReadBuildInfo()
