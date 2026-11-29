@@ -49,8 +49,6 @@
     "header": "缓存详情"
   },
   "Details": "详细信息",
-  "Donate": "捐赠",
-  "Donate?": "想要捐赠？",
   "Download": "下载",
   "DownloadPlaylist": "下载播放列表",
   "DownloadSpeed": "下载速度",
@@ -112,7 +110,7 @@
     "SubtitlesHint": "将支持的内嵌文本字幕转换为分段 WebVTT。",
     "Tab": "GStreamer",
     "TempFS": "为源流启用文件缓冲区",
-    "TempFSHint": "在 TorrServer 工作目录中创建临时环形缓冲区 gst-XXXXXX。有助于缓解弱种子上的速度下降，建议使用 SSD 存储。",
+    "TempFSHint": "在 Storreserver 工作目录中创建临时环形缓冲区 gst-XXXXXX。有助于缓解弱种子上的速度下降，建议使用 SSD 存储。",
     "TempFSRing": "额外流缓冲区",
     "TempFSRingHint": "0 = 约 90 秒的基本缓冲区。每单位增加约 30 秒，10 约增加 300 秒。",
     "TranscodeAV1": "转码 AV1",
@@ -154,14 +152,14 @@
     "Names": "适用于",
     "No": "否",
     "PathsApplied": "证书文件正在使用。",
-    "PathsHint": "或使用 TorrServer 机器上已有的证书文件，例如由 acme.sh 或 certbot 保持更新。输入 TorrServer 看到的完整路径（Docker 中为容器内路径）；不会上传任何内容。续期后的文件无需重启即可生效。",
+    "PathsHint": "或使用 Storreserver 机器上已有的证书文件，例如由 acme.sh 或 certbot 保持更新。输入 Storreserver 看到的完整路径（Docker 中为容器内路径）；不会上传任何内容。续期后的文件无需重启即可生效。",
     "PlainHTTPWarning": "此页面通过纯 HTTP 打开：私钥将以未加密方式发送。建议通过 HTTPS 上传。",
     "Regenerate": "重新生成",
     "Regenerated": "已创建新的自签名证书。",
     "SelfSignedHint": "浏览器会警告自签名证书，大多数媒体播放器和电视会拒绝它。下载它以便在您的设备上信任它，或上传来自受信任 CA 的证书。",
     "Source": {
       "none": "尚未创建",
-      "self-signed": "自签名（由 TorrServer 管理）",
+      "self-signed": "自签名（由 Storreserver 管理）",
       "uploaded": "已上传",
       "user": "来自文件路径"
     },
@@ -189,7 +187,6 @@
   "Music": "音乐",
   "Mute": "静音",
   "Name": "名称",
-  "NasReleases": "NAS 版本",
   "None": "无",
   "NoTorrentsAdded": "没有添加种子",
   "Offline": "离线",
@@ -261,7 +258,7 @@
       "Select": "选择"
     }
   },
-  "Releases": "TorrServer发行版",
+  "Releases": "Storreserver发行版",
   "RemoveAll": "全部删除",
   "RemoveViews": "移除视图状态",
   "Resolution": "分辨率",
@@ -317,7 +314,7 @@
     "MergeAllM3UHint": "所有文件都显示在一个播放列表中（http://host:port/playlistall/all.m3u），而不是每个种子单独一个播放列表。",
     "MobileAppSettings": "播放器",
     "OfflineSavePath": "离线种子目录",
-    "OfflineSavePathHint": "完整下载的（离线）种子的存放位置。留空 = TorrServer 数据库旁的 \"offline\" 文件夹。相对路径以数据库所在文件夹为基准。仅对更改后切换到离线模式的种子生效。",
+    "OfflineSavePathHint": "完整下载的（离线）种子的存放位置。留空 = Storreserver 数据库旁的 \"offline\" 文件夹。相对路径以数据库所在文件夹为基准。仅对更改后切换到离线模式的种子生效。",
     "OfflineMaxSize": "离线种子最大总大小",
     "OfflineMaxSizeHint": "所有离线种子（已完成、下载中以及暂停种子的已下载部分）的总大小上限。0 = 不限制。在开始或恢复下载时检查。",
     "OfflineMinFreeSpace": "保留的磁盘可用空间",
@@ -329,7 +326,6 @@
     "PeersListenPort": "Peers监听端口",
     "PeersListenPortHint": "1024 - 65535，0 - 自动",
     "PreloadCache": "播放前预加载缓存",
-    "ProMode": "专业模式",
     "RAM": "内存",
     "ReaderReadAHead": "预读缓存 (5-100%, 推荐 95%)",
     "RemoveCacheOnDrop": "删除已停用种子在磁盘上的缓存",
@@ -362,7 +358,6 @@
     "Tabs": {
       "Access": "WAF",
       "Additional": "附加",
-      "AdditionalDisabled": "（启用专业模式）",
       "App": "应用程序",
       "Main": "主要"
     },
@@ -390,7 +385,6 @@
     "WatchOfflineMode": "离线观看模式"
   },
   "Size": "大小",
-  "SpecialThanks": "特别感谢",
   "Speed": "速度",
   "Support": "支持",
   "TB": "TB",
@@ -406,7 +400,6 @@
     "ImageURLRuHint": "俄罗斯用户的替代图片URL。图片路径自动添加（默认：https://imagetmdb.com）",
     "Settings": "TMDB"
   },
-  "ThanksToEveryone": "感谢所有测试和帮助的人。",
   "TorrentAdded": "已添加",
   "TorrentClosed": "已关闭",
   "TorrentContent": "种子内容",
@@ -447,7 +440,7 @@
     "Test": "测试",
     "TorrentAddedSuccessfully": "种子添加成功",
     "TorznabHostURL": "Torznab主机URL",
-    "TorznabHostURLHint": "Torznab 基础 URL。末尾的 /api 可选 — 若缺失，TorrServer 会自动添加。"
+    "TorznabHostURLHint": "Torznab 基础 URL。末尾的 /api 可选 — 若缺失，Storreserver 会自动添加。"
   },
   "Tracker": "Tracker",
   "TurnOff": "关闭",

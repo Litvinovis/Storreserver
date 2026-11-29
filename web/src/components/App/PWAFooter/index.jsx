@@ -1,4 +1,4 @@
-import { CreditCard as CreditCardIcon, ViewList as ViewListIcon } from '@material-ui/icons'
+import { ViewList as ViewListIcon } from '@material-ui/icons'
 import { useTranslation } from 'react-i18next'
 import { StyledMenuButtonWrapper } from 'style/CustomMaterialUiStyles'
 import AddDialogButton from 'components/Add'
@@ -7,7 +7,7 @@ import SettingsDialogButton from 'components/Settings'
 
 import StyledPWAFooter from './style'
 
-export default function PWAFooter({ setIsDonationDialogOpen, onBackToList, isOffline, isLoading }) {
+export default function PWAFooter({ onBackToList, isOffline, isLoading }) {
   const { t } = useTranslation()
 
   return (
@@ -16,12 +16,6 @@ export default function PWAFooter({ setIsDonationDialogOpen, onBackToList, isOff
         <ViewListIcon />
 
         <div>{t('Torrents')}</div>
-      </StyledMenuButtonWrapper>
-
-      <StyledMenuButtonWrapper onClick={() => setIsDonationDialogOpen(true)}>
-        <CreditCardIcon />
-
-        <div>{t('Donate')}</div>
       </StyledMenuButtonWrapper>
 
       <AddDialogButton isOffline={isOffline} isLoading={isLoading} />

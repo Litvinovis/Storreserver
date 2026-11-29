@@ -49,8 +49,6 @@
     "header": "Vue détaillée du cache"
   },
   "Details": "Détails",
-  "Donate": "Faire un don",
-  "Donate?": "Voulez-vous faire un don ?",
   "Download": "Télécharger",
   "DownloadPlaylist": "Télécharger la liste de lecture",
   "DownloadSpeed": "Vitesse de téléchargement",
@@ -148,14 +146,14 @@
     "Names": "Valide pour",
     "No": "Non",
     "PathsApplied": "Fichiers de certificat utilisés.",
-    "PathsHint": "Ou utilisez des fichiers de certificat déjà présents sur la machine TorrServer, par ex. maintenus à jour par acme.sh ou certbot. Saisissez leurs chemins complets tels que vus par TorrServer (dans le conteneur pour Docker) ; rien n'est téléversé. Les fichiers renouvelés sont pris en compte sans redémarrage.",
+    "PathsHint": "Ou utilisez des fichiers de certificat déjà présents sur la machine Storreserver, par ex. maintenus à jour par acme.sh ou certbot. Saisissez leurs chemins complets tels que vus par Storreserver (dans le conteneur pour Docker) ; rien n'est téléversé. Les fichiers renouvelés sont pris en compte sans redémarrage.",
     "PlainHTTPWarning": "Cette page est ouverte en HTTP : la clé privée serait envoyée non chiffrée. Préférez un téléversement via HTTPS.",
     "Regenerate": "Régénérer",
     "Regenerated": "Nouveau certificat auto-signé créé.",
     "SelfSignedHint": "Les navigateurs avertissent à propos d'un certificat auto-signé et la plupart des lecteurs multimédias et téléviseurs le rejettent. Téléchargez-le pour l'ajouter aux certificats de confiance sur vos appareils, ou téléversez un certificat d'une AC de confiance.",
     "Source": {
       "none": "Pas encore créé",
-      "self-signed": "Auto-signé (géré par TorrServer)",
+      "self-signed": "Auto-signé (géré par Storreserver)",
       "uploaded": "Téléversé",
       "user": "Depuis un chemin de fichier"
     },
@@ -183,7 +181,6 @@
   "Music": "Musique",
   "Mute": "Couper le son",
   "Name": "Nom",
-  "NasReleases": "Versions NAS",
   "None": "Aucun",
   "NoTorrentsAdded": "Aucun torrent ajouté",
   "Offline": "Hors ligne",
@@ -255,7 +252,7 @@
       "Select": "Sélectionner"
     }
   },
-  "Releases": "Versions de TorrServer",
+  "Releases": "Versions de Storreserver",
   "RemoveAll": "Tout supprimer",
   "RemoveViews": "Supprimer les états de visualisation",
   "Resolution": "Résolution",
@@ -311,7 +308,7 @@
     "MergeAllM3UHint": "Tous les fichiers apparaissent dans une seule liste (http://host:port/playlistall/all.m3u), au lieu d'une liste distincte pour chaque torrent.",
     "MobileAppSettings": "Lecteurs",
     "OfflineSavePath": "Dossier des torrents hors ligne",
-    "OfflineSavePathHint": "Emplacement des torrents entièrement téléchargés (hors ligne). Vide = dossier \"offline\" à côté de la base de TorrServer. Un chemin relatif part du dossier de la base. S'applique aux torrents passés en mode hors ligne après la modification.",
+    "OfflineSavePathHint": "Emplacement des torrents entièrement téléchargés (hors ligne). Vide = dossier \"offline\" à côté de la base de Storreserver. Un chemin relatif part du dossier de la base. S'applique aux torrents passés en mode hors ligne après la modification.",
     "OfflineMaxSize": "Taille maximale des torrents hors ligne",
     "OfflineMaxSizeHint": "Limite de la taille totale de tous les torrents hors ligne (prêts, en téléchargement et partie téléchargée de ceux en pause). 0 = illimité. Vérifiée au démarrage et à la reprise d’un téléchargement.",
     "OfflineMinFreeSpace": "Espace disque libre à conserver",
@@ -323,7 +320,6 @@
     "PeersListenPort": "Port d'écoute des pairs",
     "PeersListenPortHint": "1024 - 65535, 0 - aléatoire",
     "PreloadCache": "Cache de préchargement avant la lecture",
-    "ProMode": "Mode PRO",
     "RAM": "RAM",
     "ReaderReadAHead": "Cache d'anticipation (5-100%, rec. 95%)",
     "RemoveCacheOnDrop": "Supprimer le cache du disque lors de la réinitialisation du torrent",
@@ -356,7 +352,6 @@
     "Tabs": {
       "Access": "WAF",
       "Additional": "Supplémentaire",
-      "AdditionalDisabled": "(activer le mode PRO)",
       "App": "Application",
       "Main": "Principal"
     },
@@ -384,7 +379,6 @@
     "WatchOfflineMode": "Mode de visionnage hors ligne"
   },
   "Size": "Taille",
-  "SpecialThanks": "Remerciements spéciaux",
   "Speed": "Vitesse",
   "Support": "Support",
   "TB": "To",
@@ -400,7 +394,6 @@
     "ImageURLRuHint": "URL d'image alternative pour les utilisateurs russes. Les chemins d'image sont ajoutés automatiquement (par défaut : https://imagetmdb.com)",
     "Settings": "TMDB"
   },
-  "ThanksToEveryone": "Merci à tous ceux qui ont testé et aidé.",
   "TorrentAdded": "Ajouté",
   "TorrentClosed": "Fermé",
   "TorrentContent": "Contenu du torrent",
@@ -441,7 +434,7 @@
     "Test": "Tester",
     "TorrentAddedSuccessfully": "Torrent ajouté avec succès",
     "TorznabHostURL": "URL de l'hôte Torznab",
-    "TorznabHostURLHint": "URL de base Torznab. Un /api final est facultatif — TorrServer l'ajoute s'il est absent."
+    "TorznabHostURLHint": "URL de base Torznab. Un /api final est facultatif — Storreserver l'ajoute s'il est absent."
   },
   "Tracker": "Tracker",
   "TurnOff": "Éteindre",

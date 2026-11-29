@@ -6,7 +6,7 @@ import (
 
 func RouteWebPages(route gin.IRouter) {
 	route.GET("/", func(c *gin.Context) {
-		serve(c, Indexhtml, `"da58761b7e8c39853e483e249e37235e"`, "text/html; charset=utf-8", false)
+		serve(c, Indexhtml, `"cb2d44383c6113844ea282b925578882"`, "text/html; charset=utf-8", false)
 	})
 
 	route.GET("/apple-splash-1125-2436.jpg", func(c *gin.Context) {
@@ -114,7 +114,7 @@ func RouteWebPages(route gin.IRouter) {
 	})
 
 	route.GET("/asset-manifest.json", func(c *gin.Context) {
-		serve(c, Assetmanifestjson, `"cc17abc1bc617f4fa334634ecc0179f2"`, "application/json", false)
+		serve(c, Assetmanifestjson, `"59707dd6d1a878a961d89634f0fac40a"`, "application/json", false)
 	})
 
 	route.GET("/browserconfig.xml", func(c *gin.Context) {
@@ -146,7 +146,7 @@ func RouteWebPages(route gin.IRouter) {
 	})
 
 	route.GET("/index.html", func(c *gin.Context) {
-		serve(c, Indexhtml, `"da58761b7e8c39853e483e249e37235e"`, "text/html; charset=utf-8", false)
+		serve(c, Indexhtml, `"cb2d44383c6113844ea282b925578882"`, "text/html; charset=utf-8", false)
 	})
 
 	route.GET("/logo.png", func(c *gin.Context) {
@@ -162,18 +162,18 @@ func RouteWebPages(route gin.IRouter) {
 	})
 
 	route.GET("/site.webmanifest", func(c *gin.Context) {
-		serve(c, Sitewebmanifest, `"e1cb30ce5123a7f926497f48075ad250"`, "application/manifest+json", false)
+		serve(c, Sitewebmanifest, `"9b18b555c677160ef3779c5d7551ab16"`, "application/manifest+json", false)
 	})
 
-	route.GET("/static/js/main.79ff4a25.js", func(c *gin.Context) {
-		serve(c, Staticjsmain79ff4a25js, `"0ebb3b61f09355fc3f0d5aea980144cd"`, "application/javascript; charset=utf-8", true)
+	route.GET("/static/js/main.34a31bcd.js", func(c *gin.Context) {
+		serve(c, Staticjsmain34a31bcdjs, `"4b309436f044c23f09e4872c1417ffec"`, "application/javascript; charset=utf-8", true)
 	})
 
-	route.GET("/static/js/main.79ff4a25.js.LICENSE.txt", func(c *gin.Context) {
-		serve(c, Staticjsmain79ff4a25jsLICENSEtxt, `"4e6872dfa1774733ba3c6ad9aad122eb"`, "text/plain; charset=utf-8", true)
+	route.GET("/static/js/main.34a31bcd.js.LICENSE.txt", func(c *gin.Context) {
+		serve(c, Staticjsmain34a31bcdjsLICENSEtxt, `"4e6872dfa1774733ba3c6ad9aad122eb"`, "text/plain; charset=utf-8", true)
 	})
 
-	route.GET("/static/js/main.79ff4a25.js.map", func(c *gin.Context) {
-		serve(c, Staticjsmain79ff4a25jsmap, `"3994632680882ea81ae2d8fa0556a234"`, "application/json", true)
+	route.GET("/static/js/main.34a31bcd.js.map", func(c *gin.Context) {
+		serve(c, Staticjsmain34a31bcdjsmap, `"aa42c2a509e33519d30748344dffbacd"`, "application/json", true)
 	})
 }

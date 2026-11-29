@@ -34,7 +34,6 @@ export default function PrimarySettingsComponent({
   cachePercentage,
   preloadCachePercentage,
   cacheSize,
-  isProMode,
   setCacheSize,
   setCachePercentage,
   setPreloadCachePercentage,
@@ -72,7 +71,6 @@ export default function PrimarySettingsComponent({
         <br />
 
         <SliderInput
-          isProMode={isProMode}
           title={t('SettingsDialog.CacheSize')}
           value={cacheSize}
           setValue={setCacheSize}
@@ -85,7 +83,6 @@ export default function PrimarySettingsComponent({
         />
 
         <SliderInput
-          isProMode={isProMode}
           title={t('SettingsDialog.ReaderReadAHead')}
           value={cachePercentage}
           setValue={setCachePercentage}
@@ -96,7 +93,6 @@ export default function PrimarySettingsComponent({
         />
 
         <SliderInput
-          isProMode={isProMode}
           title={`${t('SettingsDialog.PreloadCache')} - ${preloadCachePercentage}% (${preloadCacheSize} ${t('MB')})`}
           value={preloadCachePercentage}
           setValue={setPreloadCachePercentage}
