@@ -15,7 +15,7 @@ export default styled.div`
 
   ${standaloneMedia(css`
     display: grid;
-    grid-template-columns: repeat(5, calc(100% / 5));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     justify-items: center;
   `)}
 `

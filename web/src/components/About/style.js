@@ -28,20 +28,6 @@ export const HeaderSection = styled.section`
   }
 `
 
-export const ThanksSection = styled.section`
-  padding: 20px;
-  text-align: center;
-  font-size: 24px;
-  font-weight: 300;
-  background: #e8e5eb;
-  color: #323637;
-
-  @media (max-width: 930px) {
-    font-size: 20px;
-    padding: 30px 20px;
-  }
-`
-
 export const Section = styled.section`
   padding: 20px;
 

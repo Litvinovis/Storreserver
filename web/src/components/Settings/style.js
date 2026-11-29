@@ -45,15 +45,6 @@ export const StyledTab = styled(Tab)`
     gap: 2px;
   }
 
-  .disabled-hint {
-    font-size: 9px;
-    opacity: 0.7;
-    display: block;
-
-    @media (max-width: 600px) {
-      font-size: 8px;
-    }
-  }
 `
 export const cacheAfterReaderColor = mainColors.light.primary
 

@@ -1,7 +1,6 @@
 import { Grid, OutlinedInput, Slider } from '@material-ui/core'
 
 export default function SliderInput({
-  isProMode,
   title,
   value,
   setValue,
@@ -38,18 +37,16 @@ export default function SliderInput({
           />
         </Grid>
 
-        {isProMode && (
-          <Grid item>
-            <OutlinedInput
-              value={value}
-              margin='dense'
-              onChange={onInputChange}
-              onBlur={onBlur}
-              style={{ width: '91px', marginTop: '-6px' }}
-              inputProps={{ step, min: inputMin, max: inputMax, type: 'number' }}
-            />
-          </Grid>
-        )}
+        <Grid item>
+          <OutlinedInput
+            value={value}
+            margin='dense'
+            onChange={onInputChange}
+            onBlur={onBlur}
+            style={{ width: '91px', marginTop: '-6px' }}
+            inputProps={{ step, min: inputMin, max: inputMax, type: 'number' }}
+          />
+        </Grid>
       </Grid>
     </>
   )

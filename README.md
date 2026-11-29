@@ -22,7 +22,7 @@ sudo bash ./installStorreserverLinux.sh
 Для обновления скачайте актуальный скрипт и запустите ту же команду. Скрипт выбирает последний стабильный релиз, проверяет SHA-256 и версию бинарника. При обновлении сохраняет предыдущий бинарник, `config.db` и `settings.json` в закрытом каталоге `/var/backups/storreserver-*`. Если служба не запустится или `/echo` не подтвердит новую версию, скрипт восстановит предыдущую установку. Повторная установка того же бинарника в работающую службу проходит без перезапуска.
 
 ```sh
-sudo bash ./installStorreserverLinux.sh --version Storreserver.3
+sudo bash ./installStorreserverLinux.sh --version Storreserver.4
 systemctl status storreserver.service
 journalctl -u storreserver.service -n 50
 ```
@@ -75,8 +75,8 @@ mkdir -p data
 Из корня клона соберите локальный образ из конкретного релиза. Dockerfile проверяет контрольную сумму и запускает приложение от непривилегированного пользователя.
 
 ```sh
-docker build -f docker/Dockerfile.storreserver --build-arg STORRESERVER_VERSION=Storreserver.3 -t storreserver:3 .
-docker run -d --name storreserver --restart unless-stopped -p 8090:8090 -v storreserver-data:/data storreserver:3
+docker build -f docker/Dockerfile.storreserver --build-arg STORRESERVER_VERSION=Storreserver.4 -t storreserver:4 .
+docker run -d --name storreserver --restart unless-stopped -p 8090:8090 -v storreserver-data:/data storreserver:4
 ```
 
 Эквивалент для Compose из корня репозитория:
@@ -88,8 +88,8 @@ services:
       context: .
       dockerfile: docker/Dockerfile.storreserver
       args:
-        STORRESERVER_VERSION: Storreserver.3
-    image: storreserver:3
+        STORRESERVER_VERSION: Storreserver.4
+    image: storreserver:4
     restart: unless-stopped
     ports:
       - "8090:8090"
