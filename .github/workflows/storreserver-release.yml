@@ -29,9 +29,9 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/storreserver-tools" yarn@1.22.22
           export PATH="$RUNNER_TEMP/storreserver-tools/node_modules/.bin:$PATH"
           go run gen_web.go --clean
-      - name: Test offline controls
+      - name: Test web interface
         working-directory: web
-        run: npm test -- --watchAll=false --runInBand --runTestsByPath src/components/DialogTorrentDetailsContent/OfflineFileButton.test.jsx
+        run: npm test -- --watchAll=false --runInBand
       - name: Test server
         working-directory: server
         env:

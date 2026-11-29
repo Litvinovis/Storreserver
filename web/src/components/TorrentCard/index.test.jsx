@@ -1,5 +1,6 @@
 import ReactDOM from 'react-dom'
 import { act, Simulate } from 'react-dom/test-utils'
+import { QueryClient, QueryClientProvider } from 'react-query'
 import axios from 'axios'
 
 import TorrentCard from './index'
@@ -80,9 +81,15 @@ const deferred = () => {
   return { promise, resolve, reject }
 }
 let container
+let queryClient
 const render = (value = torrent) =>
   act(() => {
-    ReactDOM.render(<TorrentCard torrent={value} />, container)
+    ReactDOM.render(
+      <QueryClientProvider client={queryClient}>
+        <TorrentCard torrent={value} />
+      </QueryClientProvider>,
+      container,
+    )
   })
 const click = text =>
   act(() => Simulate.click(Array.from(container.querySelectorAll('button')).find(el => el.textContent === text)))
@@ -93,6 +100,7 @@ const flush = async () =>
   })
 
 beforeEach(() => {
+  queryClient = new QueryClient()
   container = document.createElement('div')
   document.body.appendChild(container)
   axios.post.mockReset()
@@ -103,6 +111,7 @@ afterEach(() => {
     ReactDOM.unmountComponentAtNode(container)
   })
   container.remove()
+  queryClient.clear()
 })
 
 test('loads viewed IDs only on open, keeps file order and uses a compact accessible mark', async () => {
