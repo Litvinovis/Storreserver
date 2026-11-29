@@ -15,6 +15,7 @@ import (
 	"server/log"
 	"server/netbind"
 	"server/settings"
+	"server/torr"
 	"server/torr/utils"
 	"server/web"
 )
