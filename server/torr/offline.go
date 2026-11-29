@@ -37,12 +37,19 @@ var OnOfflineReady func(hash, title string)
 // offlineBaseDir is the directory where torrents switched to offline mode from now on are stored
 // (setting OfflineSavePath; a relative path is relative to the config directory).
 func offlineBaseDir() string {
-	p := strings.TrimSpace(sets.BTsets.OfflineSavePath)
+	return offlinePathFromSetting(sets.BTsets.OfflineSavePath)
+}
+
+func offlinePathFromSetting(value string) string {
+	p := strings.TrimSpace(value)
 	if p == "" {
-		return filepath.Join(sets.Path, "offline")
+		p = "offline"
 	}
 	if !filepath.IsAbs(p) {
 		p = filepath.Join(sets.Path, p)
+	}
+	if absolute, err := filepath.Abs(p); err == nil {
+		return absolute
 	}
 	return filepath.Clean(p)
 }
@@ -320,6 +327,9 @@ func (t *Torrent) fillOfflineStatus(st *state.TorrentStatus) {
 
 // streamOffline serves a file of a ready offline torrent straight from disk.
 func (t *Torrent) streamOffline(fileID int, req *http.Request, resp http.ResponseWriter) error {
+	if current := GetTorrentDB(t.Hash()); current != nil && current.OfflineReady() {
+		t = current
+	}
 	lay, err := t.offlineLayout()
 	if err != nil {
 		http.Error(resp, err.Error(), http.StatusInternalServerError)
@@ -354,6 +364,9 @@ func (t *Torrent) streamOffline(fileID int, req *http.Request, resp http.Respons
 
 // readOfflineFile is ReadFile for a ready offline torrent.
 func (t *Torrent) readOfflineFile(fileID int, maxSize int64) ([]byte, error) {
+	if current := GetTorrentDB(t.Hash()); current != nil && current.OfflineReady() {
+		t = current
+	}
 	lay, err := t.offlineLayout()
 	if err != nil {
 		return nil, err
@@ -382,6 +395,7 @@ func (t *Torrent) readOfflineFile(fileID int, maxSize int64) ([]byte, error) {
 // shared by every offline stream (from disk and from a running download).
 func (t *Torrent) prepareStreamResponse(resp http.ResponseWriter, req *http.Request, fileID int, path string) {
 	hash := t.Hash().HexString()
+	t.queueNextEpisode(req, fileID, path)
 
 	// Mark as viewed without resetting existing TimeCode (same as Stream)
 	var timecode float64

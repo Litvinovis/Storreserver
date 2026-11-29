@@ -6,6 +6,7 @@ import TextField from '@material-ui/core/TextField'
 import SearchIcon from '@material-ui/icons/Search'
 import { TorrentListWrapper, CenteredGrid } from 'components/App/style'
 
+import OfflineLibrary from './OfflineLibrary'
 import NoServerConnection from './NoServerConnection'
 import AddFirstTorrent from './AddFirstTorrent'
 import { SearchFieldWrapper } from './style'
@@ -60,6 +61,7 @@ export default function TorrentList({ isOffline, isLoading, sortABC, torrents, s
     <TorrentListWrapper>
       <SearchFieldWrapper>
         <SearchIcon color='action' />
+        <OfflineLibrary />
         <TextField
           id='torrent-search'
           type='search'

@@ -23,6 +23,7 @@ import (
 type torrReqJS struct {
 	requestI
 	Index    int    `json:"index,omitempty"`
+	Indices  []int  `json:"indices,omitempty"`
 	Link     string `json:"link,omitempty"`
 	Hash     string `json:"hash,omitempty"`
 	Title    string `json:"title,omitempty"`
@@ -101,6 +102,28 @@ func torrents(c *gin.Context) {
 		{
 			offlinePin(req, c)
 		}
+	case "offline_library":
+		c.JSON(http.StatusOK, torr.OfflineLibrary())
+	case "offline_auto_next":
+		c.JSON(http.StatusOK, gin.H{"enabled": torr.OfflineAutoNext(req.Hash)})
+	case "offline_auto_next_set":
+		if err := torr.SetOfflineAutoNext(req.Hash, req.Enable); err != nil {
+			c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+		c.JSON(http.StatusOK, gin.H{"enabled": req.Enable})
+	case "offline_files_download":
+		if len(req.Indices) == 0 {
+			c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "select at least one file"})
+			return
+		}
+		errs := make(map[int]string)
+		for _, id := range req.Indices {
+			if err := torr.DownloadOfflineFile(req.Hash, id); err != nil {
+				errs[id] = err.Error()
+			}
+		}
+		c.JSON(http.StatusOK, gin.H{"files": torr.OfflineFiles(req.Hash), "errors": errs})
 	case "offline_files":
 		c.JSON(http.StatusOK, torr.OfflineFiles(req.Hash))
 	case "offline_file", "offline_file_remove":

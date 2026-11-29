@@ -1,6 +1,6 @@
 import axios from 'axios'
 import Button from '@material-ui/core/Button'
-import { useMediaQuery, useTheme } from '@material-ui/core'
+import { Dialog, DialogActions, DialogTitle, useMediaQuery, useTheme } from '@material-ui/core'
 import { settingsHost, gstSettingsHost } from 'utils/Hosts'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -29,6 +29,10 @@ export default function SettingsDialog({ handleClose }) {
   const { direction } = useTheme()
 
   const [settings, setSettings] = useState()
+  const [savedPath, setSavedPath] = useState('')
+  const [askMove, setAskMove] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
   const [selectedTab, setSelectedTab] = useState(0)
   const [cacheSize, setCacheSize] = useState(32)
   const [cachePercentage, setCachePercentage] = useState(40)
@@ -60,6 +64,7 @@ export default function SettingsDialog({ handleClose }) {
 
   useEffect(() => {
     axios.post(settingsHost(), { action: 'get' }).then(({ data }) => {
+      setSavedPath(data.OfflineSavePath || '')
       setSettings({ ...data, CacheSize: data.CacheSize / (1024 * 1024) })
     })
   }, [])
@@ -74,13 +79,22 @@ export default function SettingsDialog({ handleClose }) {
 
   const ref = useOnStandaloneAppOutsideClick(requestClose)
 
-  const handleSave = () => {
-    if (!requestClose()) return
+  const save = async (moveOffline = false) => {
+    setAskMove(false)
+    setSaving(true)
+    setSaveError('')
     const sets = JSON.parse(JSON.stringify(settings))
     sets.CacheSize = cacheSize * 1024 * 1024
     sets.ReaderReadAHead = cachePercentage
     sets.PreloadCache = preloadCachePercentage
-    axios.post(settingsHost(), { action: 'set', sets })
+    try {
+      await axios.post(settingsHost(), { action: 'set', sets, move_offline: moveOffline })
+    } catch (err) {
+      setSaveError(err?.response?.data?.error || err.message)
+      return
+    } finally {
+      setSaving(false)
+    }
     // Clear TMDB cache so fresh settings are fetched on next poster search
     clearTMDBCache()
     localStorage.setItem('isVlcUsed', isVlcUsed)
@@ -89,6 +103,16 @@ export default function SettingsDialog({ handleClose }) {
     localStorage.setItem('isSenPlayerUsed', isSenPlayerUsed)
     localStorage.setItem('isIinaUsed', isIinaUsed)
     notifyPlayerSettingsChanged()
+    handleClose()
+  }
+
+  const handleSave = () => {
+    if (!confirmWAFDiscard()) return
+    if ((settings?.OfflineSavePath || '').trim() !== savedPath.trim()) {
+      setAskMove(true)
+    } else {
+      save()
+    }
   }
 
   const inputForm = ({ target: { type, value, checked, id } }) => {
@@ -235,6 +259,15 @@ export default function SettingsDialog({ handleClose }) {
         )}
       </Content>
 
+      {saveError && <div role='alert' style={{ padding: 12 }}>{saveError}</div>}
+      <Dialog open={askMove} onClose={() => setAskMove(false)}>
+        <DialogTitle>{t('OfflineMovePrompt', 'Move saved files to the new folder now?')}</DialogTitle>
+        <DialogActions>
+          <Button onClick={() => setAskMove(false)}>{t('Cancel')}</Button>
+          <Button onClick={() => save(false)}>{t('OfflineKeepLocation', 'Keep existing files in place')}</Button>
+          <Button onClick={() => save(true)} color='primary'>{t('OfflineMoveNow', 'Move saved files')}</Button>
+        </DialogActions>
+      </Dialog>
       <FooterSection>
         <Button onClick={requestClose} color='secondary' variant='outlined'>
           {t('Cancel')}
@@ -259,7 +292,7 @@ export default function SettingsDialog({ handleClose }) {
           variant='contained'
           onClick={handleSave}
           color='secondary'
-          disabled={selectedTab === tabAccess && wafDirty}
+          disabled={saving || !settings || (selectedTab === tabAccess && wafDirty)}
           title={selectedTab === tabAccess && wafDirty ? t('WAF.SeparateSaveHint') : undefined}
         >
           {t('Save')}

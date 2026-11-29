@@ -2,6 +2,8 @@ package api
 
 import (
 	"net/http"
+	"reflect"
+	"sync"
 
 	"server/bonjour"
 	"server/dlna"
@@ -17,8 +19,11 @@ import (
 // Action: get, set, def
 type setsReqJS struct {
 	requestI
-	Sets *sets.BTSets `json:"sets,omitempty"`
+	Sets        *sets.BTSets `json:"sets,omitempty"`
+	MoveOffline bool         `json:"move_offline,omitempty"`
 }
+
+var settingsChanges sync.Mutex
 
 // settings godoc
 //
@@ -50,11 +55,29 @@ func settings(c *gin.Context) {
 			c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "sets is empty"})
 			return
 		}
-		torr.SetSettings(req.Sets)
-		restartServices()
+		settingsChanges.Lock()
+		defer settingsChanges.Unlock()
+		if req.Sets.OfflineSavePath != sets.BTsets.OfflineSavePath || req.MoveOffline {
+			if err := torr.ChangeOfflineStorage(req.Sets.OfflineSavePath, req.MoveOffline); err != nil {
+				c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+				return
+			}
+		}
+		previous := *sets.BTsets
+		previous.OfflineSavePath = req.Sets.OfflineSavePath
+		if reflect.DeepEqual(previous, *req.Sets) {
+			// Новый каталог нужен только будущим задачам. Активные скачивания
+			// и стриминг продолжают работать с уже назначенными путями.
+			sets.SetBTSets(req.Sets)
+		} else {
+			torr.SetSettings(req.Sets)
+			restartServices()
+		}
 		c.Status(200)
 		return
 	} else if req.Action == "def" {
+		settingsChanges.Lock()
+		defer settingsChanges.Unlock()
 		torr.SetDefSettings()
 		restartServices()
 		c.Status(200)

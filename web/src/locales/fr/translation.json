@@ -146,14 +146,14 @@
     "Names": "Valide pour",
     "No": "Non",
     "PathsApplied": "Fichiers de certificat utilisés.",
-    "PathsHint": "Ou utilisez des fichiers de certificat déjà présents sur la machine Storreserver, par ex. maintenus à jour par acme.sh ou certbot. Saisissez leurs chemins complets tels que vus par Storreserver (dans le conteneur pour Docker) ; rien n'est téléversé. Les fichiers renouvelés sont pris en compte sans redémarrage.",
+    "PathsHint": "Ou utilisez des fichiers de certificat déjà présents sur la machine StorreServer, par ex. maintenus à jour par acme.sh ou certbot. Saisissez leurs chemins complets tels que vus par StorreServer (dans le conteneur pour Docker) ; rien n'est téléversé. Les fichiers renouvelés sont pris en compte sans redémarrage.",
     "PlainHTTPWarning": "Cette page est ouverte en HTTP : la clé privée serait envoyée non chiffrée. Préférez un téléversement via HTTPS.",
     "Regenerate": "Régénérer",
     "Regenerated": "Nouveau certificat auto-signé créé.",
     "SelfSignedHint": "Les navigateurs avertissent à propos d'un certificat auto-signé et la plupart des lecteurs multimédias et téléviseurs le rejettent. Téléchargez-le pour l'ajouter aux certificats de confiance sur vos appareils, ou téléversez un certificat d'une AC de confiance.",
     "Source": {
       "none": "Pas encore créé",
-      "self-signed": "Auto-signé (géré par Storreserver)",
+      "self-signed": "Auto-signé (géré par StorreServer)",
       "uploaded": "Téléversé",
       "user": "Depuis un chemin de fichier"
     },
@@ -252,7 +252,7 @@
       "Select": "Sélectionner"
     }
   },
-  "Releases": "Versions de Storreserver",
+  "Releases": "Versions de StorreServer",
   "RemoveAll": "Tout supprimer",
   "RemoveViews": "Supprimer les états de visualisation",
   "Resolution": "Résolution",
@@ -308,7 +308,7 @@
     "MergeAllM3UHint": "Tous les fichiers apparaissent dans une seule liste (http://host:port/playlistall/all.m3u), au lieu d'une liste distincte pour chaque torrent.",
     "MobileAppSettings": "Lecteurs",
     "OfflineSavePath": "Dossier des torrents hors ligne",
-    "OfflineSavePathHint": "Emplacement des torrents entièrement téléchargés (hors ligne). Vide = dossier \"offline\" à côté de la base de Storreserver. Un chemin relatif part du dossier de la base. S'applique aux torrents passés en mode hors ligne après la modification.",
+    "OfflineSavePathHint": "Emplacement des torrents entièrement téléchargés (hors ligne). Vide = dossier \"offline\" à côté de la base de StorreServer. Un chemin relatif part du dossier de la base. S'applique aux torrents passés en mode hors ligne après la modification.",
     "OfflineMaxSize": "Taille maximale des torrents hors ligne",
     "OfflineMaxSizeHint": "Limite de la taille totale de tous les torrents hors ligne (prêts, en téléchargement et partie téléchargée de ceux en pause). 0 = illimité. Vérifiée au démarrage et à la reprise d’un téléchargement.",
     "OfflineMinFreeSpace": "Espace disque libre à conserver",
@@ -434,7 +434,7 @@
     "Test": "Tester",
     "TorrentAddedSuccessfully": "Torrent ajouté avec succès",
     "TorznabHostURL": "URL de l'hôte Torznab",
-    "TorznabHostURLHint": "URL de base Torznab. Un /api final est facultatif — Storreserver l'ajoute s'il est absent."
+    "TorznabHostURLHint": "URL de base Torznab. Un /api final est facultatif — StorreServer l'ajoute s'il est absent."
   },
   "Tracker": "Tracker",
   "TurnOff": "Éteindre",

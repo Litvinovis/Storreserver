@@ -87,7 +87,7 @@ export default function OfflineSettings({ settings, inputForm }) {
         margin='normal'
         id='OfflineSavePath'
         label={t('SettingsDialog.OfflineSavePath')}
-        helperText={t('SettingsDialog.OfflineSavePathHint')}
+        helperText={t('OfflineStorageHint', 'Folder for new film and episode downloads. Empty uses the offline folder beside the database.')}
         value={OfflineSavePath || ''}
         type='text'
         variant='outlined'

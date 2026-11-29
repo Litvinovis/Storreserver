@@ -75,6 +75,7 @@ case "$action" in
       version=$("$FIXTURE/bin/storreserver" --version)
     fi
     version=${version#TorrServer }
+    if [[ "$version" == "StorreServer v."* ]]; then version="Storreserver.${version#StorreServer v.}"; fi
     if [[ -f "$FIXTURE/fail" && "$version" == "$(cat "$FIXTURE/fail")" ]]; then
       echo damaged > "$FIXTURE/data/config.db"
       exit 1
@@ -89,6 +90,9 @@ for version in Storreserver.3 Storreserver.4 Storreserver.5 Storreserver.6; do
   path="$root/release/$version"
   mkdir "$path"
   printf '#!/bin/sh\nprintf "%%s\\n" "TorrServer %s"\n' "$version" > "$path/$asset"
+  if [[ "$version" == Storreserver.5 ]]; then
+    printf '#!/bin/sh\nprintf "%%s\\n" "StorreServer v.5"\n' > "$path/$asset"
+  fi
   (cd "$path" && sha256sum "$asset" > SHA256SUMS.txt)
 done
 

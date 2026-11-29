@@ -110,7 +110,7 @@
     "SubtitlesHint": "Convertirea subtitrărilor text încorporate acceptate în WebVTT segmentat.",
     "Tab": "GStreamer",
     "TempFS": "Activează bufferul de fișier pentru fluxul sursă",
-    "TempFSHint": "Creează un buffer circular temporar gst-XXXXXX în directorul de lucru Storreserver. Ajută la atenuarea scăderilor de viteză pe torrentele slabe, se recomandă stocare pe SSD.",
+    "TempFSHint": "Creează un buffer circular temporar gst-XXXXXX în directorul de lucru StorreServer. Ajută la atenuarea scăderilor de viteză pe torrentele slabe, se recomandă stocare pe SSD.",
     "TempFSRing": "Buffer suplimentar pentru flux",
     "TempFSRingHint": "0 = buffer de bază de aproximativ 90 de secunde. Fiecare unitate adaugă ~30 de secunde, 10 adaugă aproximativ 300 de secunde.",
     "TranscodeAV1": "Transcodare AV1",
@@ -152,14 +152,14 @@
     "Names": "Valabil pentru",
     "No": "Nu",
     "PathsApplied": "Fișierele de certificat sunt în uz.",
-    "PathsHint": "Sau folosiți fișiere de certificat deja prezente pe mașina Storreserver, de ex. menținute actualizate de acme.sh sau certbot. Introduceți căile lor complete așa cum le vede Storreserver (în container pentru Docker); nimic nu este încărcat. Fișierele reînnoite sunt preluate fără repornire.",
+    "PathsHint": "Sau folosiți fișiere de certificat deja prezente pe mașina StorreServer, de ex. menținute actualizate de acme.sh sau certbot. Introduceți căile lor complete așa cum le vede StorreServer (în container pentru Docker); nimic nu este încărcat. Fișierele reînnoite sunt preluate fără repornire.",
     "PlainHTTPWarning": "Această pagină este deschisă prin HTTP: cheia privată ar fi trimisă necriptată. Preferați încărcarea prin HTTPS.",
     "Regenerate": "Regenerează",
     "Regenerated": "Certificat autosemnat nou creat.",
     "SelfSignedHint": "Browserele avertizează despre un certificat autosemnat, iar majoritatea playerelor media și televizoarelor îl resping. Descărcați-l pentru a-l adăuga la încredere pe dispozitivele dvs. sau încărcați un certificat de la un CA de încredere.",
     "Source": {
       "none": "Încă necreat",
-      "self-signed": "Autosemnat (gestionat de Storreserver)",
+      "self-signed": "Autosemnat (gestionat de StorreServer)",
       "uploaded": "Încărcat",
       "user": "Din calea fișierului"
     },
@@ -258,7 +258,7 @@
       "Select": "Selectați"
     }
   },
-  "Releases": "Lansări Storreserver",
+  "Releases": "Lansări StorreServer",
   "RemoveAll": "Ștergeți tot",
   "RemoveViews": "Șterge starea de vizualizare",
   "Resolution": "Rezoluție",
@@ -314,7 +314,7 @@
     "MergeAllM3UHint": "Toate fișierele apar într-un singur playlist (http://host:port/playlistall/all.m3u), în loc de playlist pentru fiecare torrent.",
     "MobileAppSettings": "Playere",
     "OfflineSavePath": "Director pentru torente offline",
-    "OfflineSavePathHint": "Unde sunt stocate torentele descărcate complet (offline). Gol = folderul \"offline\" de lângă baza de date Storreserver. O cale relativă pornește din folderul bazei de date. Se aplică torentelor trecute în modul offline după modificare.",
+    "OfflineSavePathHint": "Unde sunt stocate torentele descărcate complet (offline). Gol = folderul \"offline\" de lângă baza de date StorreServer. O cale relativă pornește din folderul bazei de date. Se aplică torentelor trecute în modul offline după modificare.",
     "OfflineMaxSize": "Dimensiunea maximă a torrentelor offline",
     "OfflineMaxSizeHint": "Limita dimensiunii totale a tuturor torrentelor offline (gata, în descărcare și partea descărcată a celor în pauză). 0 = nelimitat. Se verifică la pornirea și reluarea descărcării.",
     "OfflineMinFreeSpace": "Spațiu liber de păstrat pe disc",
@@ -440,7 +440,7 @@
     "Test": "Test",
     "TorrentAddedSuccessfully": "Torrent adăugat cu succes",
     "TorznabHostURL": "URL-ul serverului Torznab",
-    "TorznabHostURLHint": "URL de bază Torznab. /api la final este opțional — Storreserver îl adaugă dacă lipsește."
+    "TorznabHostURLHint": "URL de bază Torznab. /api la final este opțional — StorreServer îl adaugă dacă lipsește."
   },
   "Tracker": "Tracker",
   "TurnOff": "Oprire",

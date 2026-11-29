@@ -1,6 +1,6 @@
-# Storreserver
+# StorreServer
 
-Storreserver передаёт видео из BitTorrent по HTTP и сохраняет выбранные фильмы, серии или целые раздачи для просмотра с диска. Веб-интерфейс входит в сервер. Проект основан на TorrServer MatriX.152 и сохраняет его API для плееров и клиентских приложений.
+StorreServer передаёт видео из BitTorrent по HTTP и сохраняет выбранные фильмы, серии или целые раздачи для просмотра с диска. Веб-интерфейс входит в сервер. Проект основан на TorrServer MatriX.152 и сохраняет его API для плееров и клиентских приложений.
 
 [Релизы](https://github.com/Litvinovis/Storreserver/releases) · [Задачи и ошибки](https://github.com/Litvinovis/Storreserver/issues) · [GitHub Actions](.github/workflows/storreserver-release.yml)
 
@@ -22,7 +22,7 @@ sudo bash ./installStorreserverLinux.sh
 Для обновления скачайте актуальный скрипт и запустите ту же команду. Скрипт выбирает последний стабильный релиз, проверяет SHA-256 и версию бинарника. При обновлении сохраняет предыдущий бинарник, `config.db` и `settings.json` в закрытом каталоге `/var/backups/storreserver-*`. Если служба не запустится или `/echo` не подтвердит новую версию, скрипт восстановит предыдущую установку. Повторная установка того же бинарника в работающую службу проходит без перезапуска.
 
 ```sh
-sudo bash ./installStorreserverLinux.sh --version Storreserver.4
+sudo bash ./installStorreserverLinux.sh --version Storreserver.5
 systemctl status storreserver.service
 journalctl -u storreserver.service -n 50
 ```
@@ -75,8 +75,8 @@ mkdir -p data
 Из корня клона соберите локальный образ из конкретного релиза. Dockerfile проверяет контрольную сумму и запускает приложение от непривилегированного пользователя.
 
 ```sh
-docker build -f docker/Dockerfile.storreserver --build-arg STORRESERVER_VERSION=Storreserver.4 -t storreserver:4 .
-docker run -d --name storreserver --restart unless-stopped -p 8090:8090 -v storreserver-data:/data storreserver:4
+docker build -f docker/Dockerfile.storreserver --build-arg STORRESERVER_VERSION=Storreserver.5 -t storreserver:5 .
+docker run -d --name storreserver --restart unless-stopped -p 8090:8090 -v storreserver-data:/data storreserver:5
 ```
 
 Эквивалент для Compose из корня репозитория:
@@ -88,8 +88,8 @@ services:
       context: .
       dockerfile: docker/Dockerfile.storreserver
       args:
-        STORRESERVER_VERSION: Storreserver.4
-    image: storreserver:4
+        STORRESERVER_VERSION: Storreserver.5
+    image: storreserver:5
     restart: unless-stopped
     ports:
       - "8090:8090"
@@ -109,11 +109,13 @@ volumes:
 | Что сохранить | Где нажать | Каталог |
 | --- | --- | --- |
 | Фильм или раздачу целиком | **Офлайн → Скачать для офлайн-просмотра** в карточке или деталях раздачи | `offline` рядом с базой или `OfflineSavePath` |
-| Отдельную серию или файл | **Скачать офлайн** в строке файла в плейлисте или во вкладке **Все файлы** | `offline-files` рядом с базой |
+| Отдельную серию или файл | **Скачать офлайн** в строке файла в плейлисте или во вкладке **Все файлы** | Подкаталог `episodes` в выбранном каталоге хранения |
 
 Когда копия готова, её можно открыть обычной кнопкой просмотра без подключения к пирам. Остальные серии доступны для стриминга. **Удалить с диска** появляется у готовой копии и сохраняет раздачу в списке. Удаление самой раздачи убирает и привязанные к ней офлайн-файлы.
 
-Для целых раздач доступны пауза, возобновление, квота, резерв места и ротация. Готовую раздачу можно закрепить, чтобы сохранить при ротации. Отдельные файлы проверяют свободное место в своём каталоге и управляются независимо от квоты целых раздач. Готовые копии переживают перезапуск. Прерванную перезапуском загрузку отдельного файла нужно запустить заново.
+Для целых раздач доступны пауза, возобновление, квота, резерв места и ротация. Готовую раздачу можно закрепить, чтобы сохранить при ротации. Отдельные файлы проверяют свободное место в своём каталоге и управляются независимо от квоты целых раздач. Путь задаётся в **Настройки → Дополнительные → Офлайн-режим**. При изменении можно оставить сохранённое на месте или перенести готовые копии. У каждой серии свой сохранённый путь. Если перенос прервался на одном из файлов, уже перенесённые копии доступны в новом месте, а остальные в старом. Незавершённые загрузки остаются в исходных каталогах.
+
+В деталях раздачи можно отметить несколько серий или выбрать все в списке сезона. Там же включается загрузка следующего видео из той же раздачи при начале просмотра. Раздел **На диске** показывает готовые копии, размеры и отметки просмотра. Диагностика в деталях подсказывает, когда сервер ждёт метаданные, пиров или данные от подключённых пиров, и сравнивает скорость с битрейтом, если он известен. Готовые копии переживают перезапуск. Прерванную перезапуском загрузку отдельного файла нужно запустить заново.
 
 ### Телевизоры и внешние плееры
 
@@ -197,7 +199,7 @@ CGO_ENABLED=0 go test -tags=nosqlite -ldflags=-checklinkname=0 ./torr/... ./web/
 
 ### Выпуск релиза
 
-[Workflow Storreserver Linux](.github/workflows/storreserver-release.yml) проверяет установщик, веб-интерфейс и Go-сервер в PR к `main`. Тег вида `Storreserver.N` запускает сборку Linux amd64 и arm64 и публикацию обоих бинарников и `SHA256SUMS.txt` в [Releases](https://github.com/Litvinovis/Storreserver/releases).
+[Workflow Storreserver Linux](.github/workflows/storreserver-release.yml) проверяет установщик, веб-интерфейс и Go-сервер в PR к `main`. Версия отображается в интерфейсе как `v.N`. Тег вида `Storreserver.N` запускает сборку Linux amd64 и arm64 и публикацию обоих бинарников и `SHA256SUMS.txt` в [Releases](https://github.com/Litvinovis/Storreserver/releases).
 
 ## Лицензия и авторы
 

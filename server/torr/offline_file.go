@@ -62,12 +62,19 @@ func CleanInterruptedOfflineFiles() {
 		if !dir.IsDir() {
 			continue
 		}
-		if _, valid := hashFromHex(dir.Name()); !valid {
+		hash, valid := hashFromHex(dir.Name())
+		if !valid || hash.HexString() != dir.Name() {
 			continue
 		}
 		path := filepath.Join(episodeRoot(), dir.Name())
 		files, _ := os.ReadDir(path)
 		for _, file := range files {
+			if name, located := strings.CutSuffix(file.Name(), ".location"); located {
+				if id, err := strconv.Atoi(name); err == nil && id > 0 {
+					_ = os.Remove(episodePath(offlineFileKey{hash, id}) + ".part")
+				}
+				continue
+			}
 			name, partial := strings.CutSuffix(file.Name(), ".part")
 			id, err := strconv.Atoi(name)
 			if partial && err == nil && id > 0 && file.Type().IsRegular() {
@@ -80,8 +87,40 @@ func CleanInterruptedOfflineFiles() {
 }
 
 // Имя файла задаётся индексом. Имя из метаданных используется только для HTTP.
+func episodeLocation(key offlineFileKey) string {
+	return filepath.Join(episodeDir(key.hash), strconv.Itoa(key.id)+".location")
+}
+
 func episodePath(key offlineFileKey) string {
+	if value, err := os.ReadFile(episodeLocation(key)); err == nil {
+		if dir := string(value); filepath.IsAbs(dir) {
+			return filepath.Join(dir, strconv.Itoa(key.id))
+		}
+	}
 	return filepath.Join(episodeDir(key.hash), strconv.Itoa(key.id))
+}
+
+func setEpisodeLocation(key offlineFileKey, dir string) error {
+	path := episodeLocation(key)
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".location-")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	_, writeErr := tmp.WriteString(dir)
+	syncErr := tmp.Sync()
+	closeErr := tmp.Close()
+	if err := errors.Join(writeErr, syncErr, closeErr); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), path)
+}
+
+func episodeDestination(base string, hash metainfo.Hash) string {
+	return filepath.Join(base, "episodes", hash.HexString())
 }
 
 func storedEpisode(key offlineFileKey, size int64) bool {
@@ -166,10 +205,12 @@ func DownloadOfflineFile(hashHex string, id int) error {
 	if storedEpisode(key, file.Length()) {
 		return nil
 	}
-	if err := checkOfflineDir(episodeDir(hash)); err != nil {
+	dir := episodeDestination(offlineBaseDir(), hash)
+	if err := checkOfflineDir(dir); err != nil {
 		return err
 	}
-	if err := os.Remove(episodePath(key) + ".part"); err != nil && !os.IsNotExist(err) {
+	dest := filepath.Join(dir, strconv.Itoa(key.id))
+	if err := os.Remove(dest + ".part"); err != nil && !os.IsNotExist(err) {
 		return err
 	}
 	// Резервируем ещё не записанные байты всех задач на том же диске.
@@ -179,7 +220,7 @@ func DownloadOfflineFile(hashHex string, id int) error {
 			remaining += max(0, job.status.Size-job.loaded.Load())
 		}
 	}
-	if err := checkOfflineSpace(episodeDir(hash), remaining); err != nil {
+	if err := checkOfflineSpace(dir, remaining); err != nil {
 		return err
 	}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -187,6 +228,11 @@ func DownloadOfflineFile(hashHex string, id int) error {
 	if reader == nil {
 		cancel()
 		return errors.New("torrent closed, retry the download")
+	}
+	if err := setEpisodeLocation(key, dir); err != nil {
+		cancel()
+		t.CloseReader(reader)
+		return err
 	}
 	reader.SetContext(ctx)
 	reader.SetReadahead(offlineStreamReadahead)
@@ -199,7 +245,7 @@ func DownloadOfflineFile(hashHex string, id int) error {
 		defer close(job.done)
 		defer cancel()
 		defer t.CloseReader(reader)
-		err := writeEpisode(episodePath(key), job, reader)
+		err := writeEpisode(dest, job, reader)
 		episodeDownloads.Lock()
 		defer episodeDownloads.Unlock()
 		if err != nil {
@@ -255,7 +301,7 @@ func RemoveOfflineFile(hashHex string, id int) error {
 	defer unlock()
 	key := offlineFileKey{hash, id}
 	cancelEpisode(key)
-	for _, path := range []string{episodePath(key), episodePath(key) + ".part"} {
+	for _, path := range []string{episodePath(key), episodePath(key) + ".part", episodeLocation(key)} {
 		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
 			return err
 		}
@@ -290,6 +336,19 @@ func removeEpisodes(hash metainfo.Hash) {
 	for _, key := range keys {
 		cancelEpisode(key)
 	}
+	entries, _ := os.ReadDir(episodeDir(hash))
+	for _, entry := range entries {
+		if name, ok := strings.CutSuffix(entry.Name(), ".location"); ok {
+			if id, err := strconv.Atoi(name); err == nil && id > 0 {
+				path := episodePath(offlineFileKey{hash, id})
+				for _, file := range []string{path, path + ".part"} {
+					if err := os.Remove(file); err != nil && !os.IsNotExist(err) {
+						log.TLogln("offline files:", err)
+					}
+				}
+			}
+		}
+	}
 	if err := os.RemoveAll(episodeDir(hash)); err != nil {
 		log.TLogln("offline files: cannot remove", hash.HexString(), err)
 	}
@@ -297,7 +356,13 @@ func removeEpisodes(hash metainfo.Hash) {
 
 func (t *Torrent) openEpisode(id int) (*os.File, *offlineFile) {
 	key := offlineFileKey{t.Hash(), id}
-	handle, err := os.Open(episodePath(key))
+	path := episodePath(key)
+	handle, err := os.Open(path)
+	if os.IsNotExist(err) {
+		if current := episodePath(key); current != path {
+			handle, err = os.Open(current)
+		}
+	}
 	if err != nil {
 		return nil, nil
 	}
