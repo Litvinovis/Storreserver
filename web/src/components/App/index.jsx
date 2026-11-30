@@ -1,3 +1,4 @@
+import { ON_DISK } from 'utils/offline'
 import { displayVersion } from 'utils/version'
 import CssBaseline from '@material-ui/core/CssBaseline'
 import { createContext, useEffect, useState } from 'react'
@@ -50,6 +51,11 @@ export default function App() {
     onError: () => setIsOffline(true),
     onSuccess: () => setIsOffline(false),
   })
+  const showOnDisk = globalCategoryFilter === ON_DISK
+  const selectTorrentView = view => {
+    setGlobalFilterCategory(view)
+    setIsDrawerOpen(false)
+  }
   const [sortABC, setSortABC] = useState(false)
   const handleClickSortABC = () => setSortABC(true)
   const handleClickSortDate = () => setSortABC(false)
@@ -143,10 +149,12 @@ export default function App() {
                   isOffline={isOffline}
                   isLoading={isLoading}
                   isDrawerOpen={isDrawerOpen}
-                  setGlobalFilterCategory={setGlobalFilterCategory}
+                  setGlobalFilterCategory={selectTorrentView}
+                  showOnDisk={showOnDisk}
                 />
 
                 <TorrentList
+                  key={showOnDisk ? 'on-disk' : 'torrents'}
                   isOffline={isOffline}
                   torrents={torrents}
                   isLoading={isLoading}
@@ -157,10 +165,9 @@ export default function App() {
                 <PWAFooter
                   isOffline={isOffline}
                   isLoading={isLoading}
-                  onBackToList={() => {
-                    setGlobalFilterCategory('all')
-                    setIsDrawerOpen(false)
-                  }}
+                  showOnDisk={showOnDisk}
+                  onShowOnDisk={() => selectTorrentView(ON_DISK)}
+                  onBackToList={() => selectTorrentView('all')}
                 />
 
 

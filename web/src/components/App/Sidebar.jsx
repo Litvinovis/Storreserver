@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next'
 import AddDialogButton from 'components/Add'
 import SettingsDialog from 'components/Settings'
 import RemoveAll from 'components/RemoveAll'
-import OfflineLibrary from 'components/OfflineLibrary'
+import OfflineLibraryLink from 'components/OfflineLibraryLink'
+import { ON_DISK } from 'utils/offline'
 import AboutDialog from 'components/About'
 import CloseServer from 'components/CloseServer'
 import SearchDialogButton from 'components/Search'
@@ -16,7 +17,7 @@ import FilterByCategory from 'components/FilterByCategory'
 
 import { AppSidebarStyle } from './style'
 
-const Sidebar = ({ isDrawerOpen, isOffline, isLoading, setGlobalFilterCategory }) => {
+const Sidebar = ({ isDrawerOpen, isOffline, isLoading, showOnDisk, setGlobalFilterCategory }) => {
   const { t } = useTranslation()
 
   return (
@@ -26,7 +27,11 @@ const Sidebar = ({ isDrawerOpen, isOffline, isLoading, setGlobalFilterCategory }
         <SearchDialogButton isOffline={isOffline} isLoading={isLoading} />
 
         <RemoveAll isOffline={isOffline} isLoading={isLoading} />
-        <OfflineLibrary disabled={isOffline || isLoading} />
+        <OfflineLibraryLink
+          disabled={isOffline || isLoading}
+          selected={showOnDisk}
+          onClick={() => setGlobalFilterCategory(ON_DISK)}
+        />
       </List>
 
       <Divider />
