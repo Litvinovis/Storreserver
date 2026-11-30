@@ -18,7 +18,7 @@ import { useOfflineFilter } from 'components/OfflineToolbar/useOfflineFilter'
 import { filterTorrents, OFFLINE_LIBRARY_QUERY, ON_DISK } from 'utils/offline'
 import { torrentsHost } from 'utils/Hosts'
 
-const getOfflineLibrary = () => axios.post(torrentsHost(), { action: 'offline_library' }).then(({ data }) => data)
+const getOfflineLibrary = () => axios.post(torrentsHost(), { action: 'offline_library_hashes' }).then(({ data }) => data)
 
 export default function TorrentList({ isOffline, isLoading, sortABC, torrents, sortCategory }) {
   const { t } = useTranslation()
@@ -29,7 +29,7 @@ export default function TorrentList({ isOffline, isLoading, sortABC, torrents, s
     getOfflineLibrary,
     { enabled: onDisk && !isOffline && !isLoading, refetchInterval: onDisk ? 5000 : false },
   )
-  const diskHashes = useMemo(() => new Set((library || []).map(file => file.hash)), [library])
+  const diskHashes = useMemo(() => new Set(library || []), [library])
   const { summary, hasOffline, filter, setFilter } = useOfflineFilter(torrents)
   const sortedTorrents = useMemo(() => {
     if (!torrents) return []

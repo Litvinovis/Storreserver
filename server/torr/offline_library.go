@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 
 	"github.com/anacrolix/torrent/metainfo"
 
@@ -25,6 +26,56 @@ type OfflineLibraryItem struct {
 	Viewed bool   `json:"viewed"`
 }
 
+// OfflineLibraryHashes возвращает только данные, нужные сетке карточек.
+func OfflineLibraryHashes() []string {
+	hashes := make([]string, 0)
+	for hash, db := range ListTorrentsDB() {
+		whole := db.OfflineReady()
+		var episodes []os.DirEntry
+		var readErr error
+		if !whole {
+			episodes, readErr = os.ReadDir(episodeDir(hash))
+			if os.IsNotExist(readErr) || (readErr == nil && len(episodes) == 0) {
+				continue
+			}
+		}
+		layout, err := db.offlineLayout()
+		if err != nil {
+			continue
+		}
+		if whole || readErr != nil {
+			for _, file := range layout.files {
+				if libraryFileExists(whole, hash, file) {
+					hashes = append(hashes, hash.HexString())
+					break
+				}
+			}
+		} else {
+			// У готовой серии есть номер файла или указатель на её каталог.
+			for _, entry := range episodes {
+				name, _ := strings.CutSuffix(entry.Name(), ".location")
+				id, err := strconv.Atoi(name)
+				if err != nil || strconv.Itoa(id) != name {
+					continue
+				}
+				if file := layout.byID(id); file != nil && libraryFileExists(false, hash, *file) {
+					hashes = append(hashes, hash.HexString())
+					break
+				}
+			}
+		}
+	}
+	return hashes
+}
+
+func libraryFileExists(whole bool, hash metainfo.Hash, file offlineFile) bool {
+	if whole {
+		stat, err := os.Stat(file.Disk)
+		return err == nil && stat.Mode().IsRegular() && stat.Size() == file.Length
+	}
+	return storedEpisode(offlineFileKey{hash, file.Id}, file.Length)
+}
+
 func OfflineLibrary() []OfflineLibraryItem {
 	items := make([]OfflineLibraryItem, 0)
 	for hash, db := range ListTorrentsDB() {
@@ -40,16 +91,12 @@ func OfflineLibrary() []OfflineLibraryItem {
 		for _, entry := range sets.ListViewed(hash.HexString()) {
 			viewed[entry.FileIndex] = true
 		}
+		whole := db.OfflineReady()
 		for _, file := range layout.files {
-			if db.OfflineReady() {
-				stat, err := os.Stat(file.Disk)
-				if err != nil || !stat.Mode().IsRegular() || stat.Size() != file.Length {
-					continue
-				}
-			} else if !storedEpisode(offlineFileKey{hash, file.Id}, file.Length) {
+			if !libraryFileExists(whole, hash, file) {
 				continue
 			}
-			items = append(items, OfflineLibraryItem{hash.HexString(), title, file.Id, file.Path, file.Length, db.OfflineReady(), viewed[file.Id]})
+			items = append(items, OfflineLibraryItem{hash.HexString(), title, file.Id, file.Path, file.Length, whole, viewed[file.Id]})
 		}
 	}
 	return items

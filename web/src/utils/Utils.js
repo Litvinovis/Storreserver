@@ -60,7 +60,7 @@ export const removeRedundantCharacters = string => {
 
 export const getTorrents = async () => {
   try {
-    const { data } = await axios.post(torrentsHost(), { action: 'list' })
+    const { data } = await axios.post(torrentsHost(), { action: 'list_summary' })
     return data
   } catch (error) {
     throw new Error(null)

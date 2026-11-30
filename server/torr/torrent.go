@@ -462,6 +462,15 @@ func (t *Torrent) Close() bool {
 }
 
 func (t *Torrent) Status() *state.TorrentStatus {
+	return t.status(false)
+}
+
+// Summary сохраняет данные карточки. Файлы и диагностические счётчики запрашиваются отдельно.
+func (t *Torrent) Summary() *state.TorrentStatus {
+	return t.status(true)
+}
+
+func (t *Torrent) status(compact bool) *state.TorrentStatus {
 	t.muTorrent.Lock()
 
 	st := new(state.TorrentStatus)
@@ -499,17 +508,19 @@ func (t *Torrent) Status() *state.TorrentStatus {
 		st.UploadSpeed = t.UploadSpeed
 
 		tst := t.Torrent.Stats()
-		st.BytesWritten = tst.BytesWritten.Int64()
-		st.BytesWrittenData = tst.BytesWrittenData.Int64()
-		st.BytesRead = tst.BytesRead.Int64()
-		st.BytesReadData = tst.BytesReadData.Int64()
-		st.BytesReadUsefulData = tst.BytesReadUsefulData.Int64()
-		st.ChunksWritten = tst.ChunksWritten.Int64()
-		st.ChunksRead = tst.ChunksRead.Int64()
-		st.ChunksReadUseful = tst.ChunksReadUseful.Int64()
-		st.ChunksReadWasted = tst.ChunksReadWasted.Int64()
-		st.PiecesDirtiedGood = tst.PiecesDirtiedGood.Int64()
-		st.PiecesDirtiedBad = tst.PiecesDirtiedBad.Int64()
+		if !compact {
+			st.BytesWritten = tst.BytesWritten.Int64()
+			st.BytesWrittenData = tst.BytesWrittenData.Int64()
+			st.BytesRead = tst.BytesRead.Int64()
+			st.BytesReadData = tst.BytesReadData.Int64()
+			st.BytesReadUsefulData = tst.BytesReadUsefulData.Int64()
+			st.ChunksWritten = tst.ChunksWritten.Int64()
+			st.ChunksRead = tst.ChunksRead.Int64()
+			st.ChunksReadUseful = tst.ChunksReadUseful.Int64()
+			st.ChunksReadWasted = tst.ChunksReadWasted.Int64()
+			st.PiecesDirtiedGood = tst.PiecesDirtiedGood.Int64()
+			st.PiecesDirtiedBad = tst.PiecesDirtiedBad.Int64()
+		}
 		st.TotalPeers = tst.TotalPeers
 		st.PendingPeers = tst.PendingPeers
 		st.ActivePeers = tst.ActivePeers
@@ -519,36 +530,38 @@ func (t *Torrent) Status() *state.TorrentStatus {
 		if t.Torrent.Info() != nil {
 			st.TorrentSize = t.Torrent.Length()
 
-			// Files returns the torrent's own slice, which also backs each piece's file list,
-			// so sort a copy: sorting in place reorders it under concurrent readers.
-			files := append([]*torrent.File(nil), t.Files()...)
-			sort.Slice(files, func(i, j int) bool {
-				return utils2.CompareStrings(files[i].Path(), files[j].Path())
-			})
-			for i, f := range files {
-				st.FileStats = append(st.FileStats, &state.TorrentFileStat{
-					Id:     i + 1, // in web id 0 is undefined
-					Path:   f.Path(),
-					Length: f.Length(),
+			if !compact {
+				// Files returns the torrent's own slice, which also backs each piece's file list,
+				// so sort a copy: sorting in place reorders it under concurrent readers.
+				files := append([]*torrent.File(nil), t.Files()...)
+				sort.Slice(files, func(i, j int) bool {
+					return utils2.CompareStrings(files[i].Path(), files[j].Path())
 				})
-			}
+				for i, f := range files {
+					st.FileStats = append(st.FileStats, &state.TorrentFileStat{
+						Id:     i + 1, // in web id 0 is undefined
+						Path:   f.Path(),
+						Length: f.Length(),
+					})
+				}
 
-			th := torrshash.New(st.Hash)
-			th.AddField(torrshash.TagTitle, st.Title)
-			th.AddField(torrshash.TagPoster, st.Poster)
-			th.AddField(torrshash.TagCategory, st.Category)
-			th.AddField(torrshash.TagSize, strconv.FormatInt(st.TorrentSize, 10))
+				th := torrshash.New(st.Hash)
+				th.AddField(torrshash.TagTitle, st.Title)
+				th.AddField(torrshash.TagPoster, st.Poster)
+				th.AddField(torrshash.TagCategory, st.Category)
+				th.AddField(torrshash.TagSize, strconv.FormatInt(st.TorrentSize, 10))
 
-			if t.TorrentSpec != nil {
-				if len(t.TorrentSpec.Trackers) > 0 && len(t.TorrentSpec.Trackers[0]) > 0 {
-					for _, tr := range t.TorrentSpec.Trackers[0] {
-						th.AddField(torrshash.TagTracker, tr)
+				if t.TorrentSpec != nil {
+					if len(t.TorrentSpec.Trackers) > 0 && len(t.TorrentSpec.Trackers[0]) > 0 {
+						for _, tr := range t.TorrentSpec.Trackers[0] {
+							th.AddField(torrshash.TagTracker, tr)
+						}
 					}
 				}
-			}
-			token, err := torrshash.Pack(th)
-			if err == nil {
-				st.TorrsHash = token
+				token, err := torrshash.Pack(th)
+				if err == nil {
+					st.TorrsHash = token
+				}
 			}
 		}
 	}
@@ -567,7 +580,7 @@ func (t *Torrent) Status() *state.TorrentStatus {
 	}
 
 	if noClient && (offState == state.OfflineReady || offState == state.OfflinePaused) {
-		t.fillOfflineStatus(st)
+		t.fillOfflineStatus(st, !compact)
 	} else if offState == state.OfflinePaused {
 		// a paused offline torrent that is loaded for online use: show what is saved on disk
 		if lay, err := t.offlineLayout(); err == nil {

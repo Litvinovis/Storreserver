@@ -87,6 +87,24 @@ func SetOfflinePinned(hash metainfo.Hash, pinned bool) bool {
 	return true
 }
 
+// GetTorrent читает одну запись по ключу, под которым она сохранена.
+func GetTorrent(hash metainfo.Hash) *TorrentDB {
+	dbMigrationLock.RLock()
+	defer dbMigrationLock.RUnlock()
+
+	mu.Lock()
+	defer mu.Unlock()
+	if tdb == nil {
+		return nil
+	}
+	buf := tdb.Get("Torrents", hash.HexString())
+	var record *TorrentDB
+	if json.Unmarshal(buf, &record) != nil || record == nil || record.TorrentSpec == nil || record.InfoHash != hash {
+		return nil
+	}
+	return record
+}
+
 func ListTorrent() []*TorrentDB {
 	// Use read lock to prevent migration during read
 	dbMigrationLock.RLock()

@@ -143,14 +143,18 @@ func OfflineFiles(hashHex string) map[int]OfflineFileStatus {
 		return result
 	}
 	episodeDownloads.Lock()
-	defer episodeDownloads.Unlock()
 	for _, file := range layout.files {
 		key := offlineFileKey{hash, file.Id}
 		if job := episodeDownloads.jobs[key]; job != nil {
 			status := job.status
 			status.Loaded = job.loaded.Load()
 			result[file.Id] = status
-		} else if storedEpisode(key, file.Length) {
+		}
+	}
+	episodeDownloads.Unlock()
+	// Вынесено за общий замок: проверка файла может ждать медленный диск.
+	for _, file := range layout.files {
+		if _, running := result[file.Id]; !running && storedEpisode(offlineFileKey{hash, file.Id}, file.Length) {
 			result[file.Id] = OfflineFileStatus{State: "ready", Loaded: file.Length, Size: file.Length}
 		}
 	}

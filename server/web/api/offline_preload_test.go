@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"sync"
 	"testing"
 
 	"github.com/anacrolix/torrent"
@@ -44,6 +45,20 @@ func verifyReadyEpisodePreload(t *testing.T) {
 	if torr.HasStoredOfflineFile(hash, 1) {
 		t.Fatal("unsaved episode reported as ready")
 	}
+	if hashes := torr.OfflineLibraryHashes(); len(hashes) != 1 || hashes[0] != hash.HexString() {
+		t.Fatalf("offline library hashes = %v", hashes)
+	}
+	if db := torr.GetTorrentDB(hash); db == nil || db.Hash() != hash {
+		t.Fatal("direct lookup did not find the saved torrent")
+	}
+
+	cfg := *sets.BTsets
+	cfg.TrackTimecode = true
+	sets.SetBTSets(&cfg)
+	var calls sync.WaitGroup
+	calls.Go(func() { sets.MarkViewed(hash.HexString(), 2) })
+	calls.Go(func() { sets.SetViewed(&sets.Viewed{Hash: hash.HexString(), FileIndex: 2, TimeCode: 81}) })
+	calls.Wait()
 
 	gin.SetMode(gin.TestMode)
 	router := gin.New()
@@ -61,5 +76,8 @@ func verifyReadyEpisodePreload(t *testing.T) {
 	router.ServeHTTP(w, req)
 	if w.Code != http.StatusPartialContent || w.Body.String() != string(data[2:6]) {
 		t.Fatalf("play: status=%d, body=%q", w.Code, w.Body.String())
+	}
+	if viewed := sets.ListViewed(hash.HexString()); len(viewed) != 1 || viewed[0].TimeCode != 81 {
+		t.Fatalf("range playback changed the saved time code: %v", viewed)
 	}
 }

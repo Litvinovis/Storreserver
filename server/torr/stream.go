@@ -128,22 +128,7 @@ func (t *Torrent) Stream(fileID int, req *http.Request, resp http.ResponseWriter
 		}
 	}
 
-	// Mark as viewed. An existing entry is left alone: rewriting it with its own
-	// TimeCode changes nothing, but costs a DB write (fsync) on every range request,
-	// i.e. on every seek.
-	viewed := false
-	for _, v := range sets.ListViewed(t.Hash().HexString()) {
-		if v.FileIndex == fileID {
-			viewed = true
-			break
-		}
-	}
-	if !viewed {
-		sets.SetViewed(&sets.Viewed{
-			Hash:      t.Hash().HexString(),
-			FileIndex: fileID,
-		})
-	}
+	sets.MarkViewed(t.Hash().HexString(), fileID)
 
 	t.queueNextEpisode(req, fileID, file.Path())
 

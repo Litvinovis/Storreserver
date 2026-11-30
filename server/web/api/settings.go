@@ -65,9 +65,12 @@ func settings(c *gin.Context) {
 		}
 		previous := *sets.BTsets
 		previous.OfflineSavePath = req.Sets.OfflineSavePath
+		previous.OfflineMaxSize = req.Sets.OfflineMaxSize
+		previous.OfflineMinFreeSpace = req.Sets.OfflineMinFreeSpace
+		previous.OfflineRotation = req.Sets.OfflineRotation
 		if reflect.DeepEqual(previous, *req.Sets) {
-			// Новый каталог нужен только будущим задачам. Активные скачивания
-			// и стриминг продолжают работать с уже назначенными путями.
+			// Параметры хранения читаются при новых операциях. Текущие
+			// скачивания и воспроизведение продолжают работать.
 			sets.SetBTSets(req.Sets)
 		} else {
 			torr.SetSettings(req.Sets)
