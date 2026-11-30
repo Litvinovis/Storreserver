@@ -113,6 +113,8 @@ func TestStreamBufferHTTPRanges(t *testing.T) {
 }
 
 func TestStreamBufferMultipartAndHead(t *testing.T) {
+	// Этот сценарий сравнивает ответы для двух диапазонов независимо от политики Go.
+	t.Setenv("GODEBUG", "httpservecontentmaxranges=2")
 	data := bytes.Repeat([]byte("abcdefghijklmnopqrstuvwxyz"), 100000)
 	for _, method := range []string{http.MethodGet, http.MethodHead} {
 		req := httptest.NewRequest(method, "http://local/video.mkv", nil)
