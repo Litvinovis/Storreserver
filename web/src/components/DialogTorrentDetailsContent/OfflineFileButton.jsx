@@ -4,6 +4,7 @@ import { Button, Dialog, DialogActions, DialogTitle } from '@material-ui/core'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from 'react-query'
 import { torrentsHost } from 'utils/Hosts'
+import { OFFLINE_LIBRARY_QUERY } from 'utils/offline'
 
 const post = (hash, action, index) => axios.post(torrentsHost(), { hash, action, index }).then(({ data }) => data)
 
@@ -35,6 +36,7 @@ export default function OfflineFileButton({ hash, id, status, enabled }) {
       await queryClient.cancelQueries(['offline-files', hash])
       queryClient.setQueryData(['offline-files', hash], data)
       queryClient.invalidateQueries(['offline-files', hash])
+      queryClient.invalidateQueries(OFFLINE_LIBRARY_QUERY)
     } catch (err) {
       setError(err?.response?.data?.error || err.message)
     } finally {

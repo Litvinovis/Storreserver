@@ -4,6 +4,7 @@ import { Button, Dialog, DialogActions, DialogTitle } from '@material-ui/core'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from 'react-query'
 import { torrentsHost } from 'utils/Hosts'
+import { OFFLINE_LIBRARY_QUERY } from 'utils/offline'
 
 // Offline actions of one torrent for the list card (the same API calls as the "Offline mode"
 // block of the torrent dialog). `dialogs` must be rendered by the caller (confirm + error).
@@ -23,6 +24,7 @@ export const useOfflineActions = hash => {
       .finally(() => {
         // refresh the torrent list right away instead of waiting for the next poll
         queryClient.invalidateQueries('torrents')
+        queryClient.invalidateQueries(OFFLINE_LIBRARY_QUERY)
         setBusy(false)
       })
   }

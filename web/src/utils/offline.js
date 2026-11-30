@@ -3,6 +3,9 @@
 // offline_state ('' | 'downloading' | 'paused' | 'ready'), loaded_size, torrent_size,
 // download_speed, upload_speed.
 
+export const ON_DISK = Symbol('on-disk')
+export const OFFLINE_LIBRARY_QUERY = 'offline-library'
+
 export const OFFLINE_DOWNLOADING = 'downloading'
 export const OFFLINE_PAUSED = 'paused'
 export const OFFLINE_READY = 'ready'
