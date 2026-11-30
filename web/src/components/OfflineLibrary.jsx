@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import axios from 'axios'
-import { Button, Dialog, DialogTitle, DialogContent, DialogActions, Typography } from '@material-ui/core'
+import { Button, Dialog, DialogTitle, DialogContent, DialogActions, ListItem, ListItemIcon, ListItemText, Typography } from '@material-ui/core'
+import StorageIcon from '@material-ui/icons/Storage'
 import { useQuery, useQueryClient } from 'react-query'
 import { useTranslation } from 'react-i18next'
+import { StyledMenuButtonWrapper } from 'style/CustomMaterialUiStyles'
 import { streamHost, torrentsHost } from 'utils/Hosts'
 import { humanizeSize } from 'utils/Utils'
 
 const post = body => axios.post(torrentsHost(), body).then(({ data }) => data)
 
-export default function OfflineLibrary() {
+export default function OfflineLibrary({ disabled, inFooter = false }) {
   const { t } = useTranslation()
   const client = useQueryClient()
   const [open, setOpen] = useState(false)
@@ -48,9 +50,19 @@ export default function OfflineLibrary() {
 
   return (
     <>
-      <Button onClick={() => setOpen(true)} variant='outlined'>
-        {t('OfflineLibrary', 'On disk')}
-      </Button>
+      {inFooter ? (
+        <StyledMenuButtonWrapper disabled={disabled} onClick={() => setOpen(true)}>
+          <StorageIcon />
+          <div>{t('OfflineLibrary', 'On disk')}</div>
+        </StyledMenuButtonWrapper>
+      ) : (
+        <ListItem button disabled={disabled} onClick={() => setOpen(true)}>
+          <ListItemIcon>
+            <StorageIcon />
+          </ListItemIcon>
+          <ListItemText primary={t('OfflineLibrary', 'On disk')} />
+        </ListItem>
+      )}
       <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth='md'>
         <DialogTitle>{t('OfflineLibrary', 'On disk')}</DialogTitle>
         <DialogContent>
