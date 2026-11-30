@@ -1,3 +1,4 @@
+import { useQuery } from 'react-query'
 import { forwardRef, memo, useEffect, useRef, useState } from 'react'
 import {
   Audiotrack as AudiotrackIcon,
@@ -13,6 +14,7 @@ import { playlistTorrHost, streamHost, torrentsHost, viewedHost } from 'utils/Ho
 import { NoImageIcon } from 'icons'
 import DialogTorrentDetailsContent from 'components/DialogTorrentDetailsContent'
 import Dialog from '@material-ui/core/Dialog'
+import DialogContent from '@material-ui/core/DialogContent'
 import Slide from '@material-ui/core/Slide'
 import {
   Button,
@@ -204,6 +206,11 @@ const Torrent = ({ torrent }) => {
     loaded_size: loadedSize,
     file_stats: torrentFileList,
   } = torrent
+  const { data: detail, isError: detailError } = useQuery(
+    ['torrent-details', hash],
+    () => axios.post(torrentsHost(), { action: 'get', hash }).then(({ data: result }) => result),
+    { enabled: isDetailedInfoOpened, refetchInterval: isDetailedInfoOpened ? 1500 : false },
+  )
   const offlinePercent = torrentSize > 0 ? Math.min(100, Math.floor(((loadedSize || 0) * 100) / torrentSize)) : 0
 
   useEffect(() => {
@@ -532,7 +539,7 @@ const Torrent = ({ torrent }) => {
                 ))}
               </Menu>
             </>
-          ) : gstRuntime.built_in && !playerResolveFailed && players.length === 0 ? (
+          ) : !playerResolveFailed && players.length === 0 ? (
             <StyledButton disabled={isResolvingPlayers} onClick={resolvePlayers}>
               {isResolvingPlayers ? <CircularProgress size={20} color='inherit' /> : <PlayArrowIcon />}
               <span>{t('Play')}</span>
@@ -621,7 +628,13 @@ const Torrent = ({ torrent }) => {
         TransitionComponent={Transition}
         ref={detailedInfoDialogRef}
       >
-        <DialogTorrentDetailsContent closeDialog={closeDetailedInfo} torrent={torrent} />
+        {detail ? (
+          <DialogTorrentDetailsContent closeDialog={closeDetailedInfo} torrent={detail} />
+        ) : (
+          <DialogContent>
+            {detailError ? <p role='alert'>{t('Error')}</p> : <CircularProgress color='secondary' />}
+          </DialogContent>
+        )}
       </StyledDialog>
 
       <Dialog open={isDeleteTorrentOpened} onClose={closeDeleteTorrentAlert}>
@@ -713,6 +726,9 @@ export default memo(Torrent, (prev, next) => {
     p.offline_state === n.offline_state &&
     p.offline_pinned === n.offline_pinned &&
     p.download_speed === n.download_speed &&
+    p.active_peers === n.active_peers &&
+    p.total_peers === n.total_peers &&
+    p.connected_seeders === n.connected_seeders &&
     p.data === n.data &&
     sameFileList(p.file_stats, n.file_stats)
   )

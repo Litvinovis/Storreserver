@@ -53,6 +53,25 @@ func TestSettingsTrackTimecode(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	t.Run("offline quota applies without a BitTorrent client", func(t *testing.T) {
+		cfg := *sets.BTsets
+		cfg.OfflineMaxSize = 1 << 30
+		cfg.OfflineMinFreeSpace = 64 << 20
+		cfg.OfflineRotation = true
+		body, err := json.Marshal(setsReqJS{requestI: requestI{Action: "set"}, Sets: &cfg})
+		if err != nil {
+			t.Fatal(err)
+		}
+		req := httptest.NewRequest(http.MethodPost, "/settings", strings.NewReader(string(body)))
+		req.Header.Set("Content-Type", "application/json")
+		w := httptest.NewRecorder()
+		router.ServeHTTP(w, req)
+		if w.Code != http.StatusOK || sets.BTsets.OfflineMaxSize != cfg.OfflineMaxSize ||
+			sets.BTsets.OfflineMinFreeSpace != cfg.OfflineMinFreeSpace || !sets.BTsets.OfflineRotation {
+			t.Fatalf("offline settings: status=%d", w.Code)
+		}
+	})
+
 	t.Run("ready episode preload without BitTorrent client", verifyReadyEpisodePreload)
 
 	bt := torr.NewBTS()

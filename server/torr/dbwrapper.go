@@ -69,25 +69,27 @@ func AddTorrentDB(torr *Torrent) {
 	settings.AddTorrent(t)
 }
 
+func torrentFromDB(db *settings.TorrentDB) *Torrent {
+	torr := &Torrent{
+		TorrentSpec: db.TorrentSpec,
+		Title:       db.Title,
+		Poster:      db.Poster,
+		Category:    db.Category,
+		Timestamp:   db.Timestamp,
+		Size:        db.Size,
+		Data:        db.Data,
+		Stat:        state.TorrentInDB,
+	}
+	torr.setOfflineState(db.OfflineState)
+	torr.setOfflineDir(db.OfflineDir)
+	torr.setOfflineUsedAt(db.OfflineUsedAt)
+	torr.setOfflinePinned(db.OfflinePinned)
+	return torr
+}
+
 func GetTorrentDB(hash metainfo.Hash) *Torrent {
-	list := settings.ListTorrent()
-	for _, db := range list {
-		if hash == db.InfoHash {
-			torr := new(Torrent)
-			torr.TorrentSpec = db.TorrentSpec
-			torr.Title = db.Title
-			torr.Poster = db.Poster
-			torr.Category = db.Category
-			torr.Timestamp = db.Timestamp
-			torr.Size = db.Size
-			torr.Data = db.Data
-			torr.setOfflineState(db.OfflineState)
-			torr.setOfflineDir(db.OfflineDir)
-			torr.setOfflineUsedAt(db.OfflineUsedAt)
-			torr.setOfflinePinned(db.OfflinePinned)
-			torr.Stat = state.TorrentInDB
-			return torr
-		}
+	if db := settings.GetTorrent(hash); db != nil {
+		return torrentFromDB(db)
 	}
 	return nil
 }
@@ -97,23 +99,12 @@ func RemTorrentDB(hash metainfo.Hash) {
 }
 
 func ListTorrentsDB() map[metainfo.Hash]*Torrent {
-	ret := make(map[metainfo.Hash]*Torrent)
 	list := settings.ListTorrent()
+	ret := make(map[metainfo.Hash]*Torrent, len(list))
 	for _, db := range list {
-		torr := new(Torrent)
-		torr.TorrentSpec = db.TorrentSpec
-		torr.Title = db.Title
-		torr.Poster = db.Poster
-		torr.Category = db.Category
-		torr.Timestamp = db.Timestamp
-		torr.Size = db.Size
-		torr.Data = db.Data
-		torr.setOfflineState(db.OfflineState)
-		torr.setOfflineDir(db.OfflineDir)
-		torr.setOfflineUsedAt(db.OfflineUsedAt)
-		torr.setOfflinePinned(db.OfflinePinned)
-		torr.Stat = state.TorrentInDB
-		ret[torr.TorrentSpec.InfoHash] = torr
+		if db != nil && db.TorrentSpec != nil {
+			ret[db.InfoHash] = torrentFromDB(db)
+		}
 	}
 	return ret
 }

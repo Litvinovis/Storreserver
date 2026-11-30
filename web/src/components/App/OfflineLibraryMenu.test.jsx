@@ -84,11 +84,7 @@ function render(menu) {
 }
 
 test.each([false, true])('shows the saved torrent cards inline (PWA footer: %s)', async footer => {
-  axios.post.mockResolvedValue({ data: [
-    { hash: 'movie', index: 1, whole: true },
-    { hash: 'series', index: 2, whole: false },
-    { hash: 'series', index: 3, whole: false },
-  ] })
+  axios.post.mockResolvedValue({ data: ['movie', 'series'] })
   const items = render(<TestMenu footer={footer} />)
   const names = items.map(item => item.textContent)
   const index = names.indexOf('OfflineLibrary')
@@ -100,7 +96,7 @@ test.each([false, true])('shows the saved torrent cards inline (PWA footer: %s)'
   expect(document.querySelector('[role="dialog"]')).toBeNull()
   expect(menuItem('OfflineLibrary').getAttribute('aria-current')).toBe('page')
   expect(visibleCards()).toEqual(['Partially saved series', 'Saved movie'])
-  expect(axios.post).toHaveBeenCalledWith(expect.stringContaining('/torrents'), { action: 'offline_library' })
+  expect(axios.post).toHaveBeenCalledWith(expect.stringContaining('/torrents'), { action: 'offline_library_hashes' })
 
   const search = container.querySelector('#torrent-search')
   search.value = 'series'

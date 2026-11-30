@@ -2,6 +2,7 @@ package settings
 
 import (
 	"encoding/json"
+	"sync"
 
 	"server/log"
 )
@@ -26,13 +27,34 @@ func readIndexes(buf []byte) map[int]float64 {
 	return m
 }
 
+var viewedMu sync.Mutex
+
 func SetViewed(vv *Viewed) {
+	setViewed(vv, false)
+}
+
+// MarkViewed добавляет отметку, сохраняя позицию, которую уже записал плеер.
+func MarkViewed(hash string, index int) {
+	setViewed(&Viewed{Hash: hash, FileIndex: index}, true)
+}
+
+func setViewed(vv *Viewed, onlyNew bool) {
+	dbMigrationLock.RLock()
+	defer dbMigrationLock.RUnlock()
+	viewedMu.Lock()
+	defer viewedMu.Unlock()
+	if tdb == nil || ReadOnly {
+		return
+	}
+
 	val := vv.TimeCode
 	if BTsets == nil || !BTsets.TrackTimecode {
 		val = 0
 	}
-
 	m := readIndexes(tdb.Get("Viewed", vv.Hash))
+	if previous, exists := m[vv.FileIndex]; exists && (onlyNew || previous == val) {
+		return
+	}
 	m[vv.FileIndex] = val
 	buf, err := json.Marshal(m)
 	if err == nil {
@@ -43,16 +65,22 @@ func SetViewed(vv *Viewed) {
 }
 
 func RemViewed(vv *Viewed) {
-	buf := tdb.Get("Viewed", vv.Hash)
-	m := readIndexes(buf)
-	if vv.FileIndex != -1 {
-		delete(m, vv.FileIndex)
-		buf, err := json.Marshal(m)
-		if err == nil {
-			tdb.Set("Viewed", vv.Hash, buf)
-		}
-	} else {
+	dbMigrationLock.RLock()
+	defer dbMigrationLock.RUnlock()
+	viewedMu.Lock()
+	defer viewedMu.Unlock()
+	if tdb == nil || ReadOnly {
+		return
+	}
+	if vv.FileIndex == -1 {
 		tdb.Rem("Viewed", vv.Hash)
+		return
+	}
+	m := readIndexes(tdb.Get("Viewed", vv.Hash))
+	delete(m, vv.FileIndex)
+	buf, err := json.Marshal(m)
+	if err == nil {
+		tdb.Set("Viewed", vv.Hash, buf)
 	}
 }
 

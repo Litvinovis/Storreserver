@@ -76,8 +76,10 @@ func torrents(c *gin.Context) {
 		}
 	case "list":
 		{
-			listTorrents(c)
+			listTorrents(c, false)
 		}
+	case "list_summary":
+		listTorrents(c, true)
 	case "drop":
 		{
 			dropTorrent(req, c)
@@ -102,6 +104,8 @@ func torrents(c *gin.Context) {
 		{
 			offlinePin(req, c)
 		}
+	case "offline_library_hashes":
+		c.JSON(http.StatusOK, torr.OfflineLibraryHashes())
 	case "offline_library":
 		c.JSON(http.StatusOK, torr.OfflineLibrary())
 	case "offline_auto_next":
@@ -261,15 +265,19 @@ func remTorrent(req torrReqJS, c *gin.Context) {
 	c.Status(200)
 }
 
-func listTorrents(c *gin.Context) {
+func listTorrents(c *gin.Context, compact bool) {
 	list := torr.ListTorrent()
 	if len(list) == 0 {
 		c.JSON(200, []*state.TorrentStatus{})
 		return
 	}
-	var stats []*state.TorrentStatus
+	stats := make([]*state.TorrentStatus, 0, len(list))
 	for _, tr := range list {
-		stats = append(stats, tr.Status())
+		if compact {
+			stats = append(stats, tr.Summary())
+		} else {
+			stats = append(stats, tr.Status())
+		}
 	}
 	c.JSON(200, stats)
 }

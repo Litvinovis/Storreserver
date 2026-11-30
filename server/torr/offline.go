@@ -309,7 +309,7 @@ func (t *Torrent) pausedVerified(lay *offlineLayout) int64 {
 }
 
 // fillOfflineStatus fills the status of a ready offline torrent that has no live client torrent.
-func (t *Torrent) fillOfflineStatus(st *state.TorrentStatus) {
+func (t *Torrent) fillOfflineStatus(st *state.TorrentStatus, includeFiles bool) {
 	lay, err := t.offlineLayout()
 	if err != nil {
 		return
@@ -319,6 +319,9 @@ func (t *Torrent) fillOfflineStatus(st *state.TorrentStatus) {
 	st.TorrentSize = lay.total
 	if t.OfflineState() == state.OfflinePaused {
 		st.LoadedSize = t.pausedVerified(lay)
+	}
+	if !includeFiles {
+		return
 	}
 	for _, f := range lay.files {
 		st.FileStats = append(st.FileStats, &state.TorrentFileStat{Id: f.Id, Path: f.Path, Length: f.Length})
@@ -397,15 +400,7 @@ func (t *Torrent) prepareStreamResponse(resp http.ResponseWriter, req *http.Requ
 	hash := t.Hash().HexString()
 	t.queueNextEpisode(req, fileID, path)
 
-	// Mark as viewed without resetting existing TimeCode (same as Stream)
-	var timecode float64
-	for _, v := range sets.ListViewed(hash) {
-		if v.FileIndex == fileID {
-			timecode = v.TimeCode
-			break
-		}
-	}
-	sets.SetViewed(&sets.Viewed{Hash: hash, FileIndex: fileID, TimeCode: timecode})
+	sets.MarkViewed(hash, fileID)
 
 	if sets.BTsets.EnableDebug {
 		host, port, clerr := net.SplitHostPort(req.RemoteAddr)
