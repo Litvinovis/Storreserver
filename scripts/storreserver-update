@@ -20,7 +20,9 @@ if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then
 fi
 
 current=$(curl --noproxy '*' -fsS --max-time 5 http://127.0.0.1:8090/echo)
-resolved=$(curl --proto '=https' --proto-redir '=https' -fsSL --max-time 30 \
+# Запрос только читает тег. Короткие сетевые сбои, включая сброс TLS, можно повторять.
+resolved=$(curl --proto '=https' --proto-redir '=https' -fsSL \
+  --connect-timeout 8 --max-time 12 --retry 2 --retry-delay 2 --retry-max-time 30 --retry-all-errors \
   --output /dev/null --write-out '%{url_effective}' https://github.com/Litvinovis/Storreserver/releases/latest)
 latest=${resolved##*/}
 if newer "$current" "$latest"; then
